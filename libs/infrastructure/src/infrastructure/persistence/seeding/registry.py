@@ -3,9 +3,12 @@
 from typing import Final
 
 from infrastructure.persistence.seeding.base import Seeder
-from infrastructure.persistence.seeding.seeders import CatechistTitleSeeder
+from infrastructure.persistence.seeding.seeders import (
+    CatechistSeeder,
+    CatechistTitleSeeder,
+)
 
-SEEDERS: Final[tuple[Seeder, ...]] = (CatechistTitleSeeder(),)
+SEEDERS: Final[tuple[Seeder, ...]] = (CatechistTitleSeeder(), CatechistSeeder())
 
 
 def enabled_seeders() -> tuple[Seeder, ...]:

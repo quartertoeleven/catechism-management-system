@@ -10,11 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from infrastructure.persistence.master_data.catechist_title import CatechistTitle
 from infrastructure.persistence.seeding.base import Seeder, SeedOutcome
-from infrastructure.persistence.seeding.constants import SEED_ACTOR
+from infrastructure.persistence.seeding.constants import (
+    INSERTED_FLAG_LABEL,
+    INSERTED_FLAG_SQL,
+    SEED_ACTOR,
+)
 
 CONFLICT_COLUMNS: Final[tuple[str, ...]] = ("code",)
-INSERTED_FLAG_SQL: Final[str] = "xmax = 0"
-INSERTED_FLAG_LABEL: Final[str] = "inserted"
 
 
 @dataclass(frozen=True, slots=True)

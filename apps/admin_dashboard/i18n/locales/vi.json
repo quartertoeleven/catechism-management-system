@@ -28,5 +28,18 @@
       },
       "unknown": "Đã có lỗi xảy ra trong quá trình đăng nhập."
     }
+  },
+  "navigation": {
+    "groups": {
+      "deprecated": "(sẽ xoá)",
+      "admin": "Khu vực quản trị"
+    },
+    "items": {
+      "manageMasterData": "Quản lý dữ liệu gốc"
+    }
+  },
+  "masterData": {
+    "title": "Quản lý dữ liệu gốc",
+    "placeholder": "Trang này đang được xây dựng."
   }
 }

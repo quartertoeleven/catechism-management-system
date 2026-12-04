@@ -3,10 +3,14 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 
 const route = useRoute()
 const toast = useToast()
+const { t } = useI18n()
 
 const open = ref(false)
 
-const links = [[{
+const links = computed<NavigationMenuItem[][]>(() => [[{
+  label: t('navigation.groups.deprecated'),
+  type: 'label'
+}, {
   label: 'Home',
   icon: 'i-lucide-house',
   to: '/',
@@ -61,6 +65,16 @@ const links = [[{
     }
   }]
 }], [{
+  label: t('navigation.groups.admin'),
+  type: 'label'
+}, {
+  label: t('navigation.items.manageMasterData'),
+  icon: 'i-lucide-database',
+  to: '/admin/master-data',
+  onSelect: () => {
+    open.value = false
+  }
+}], [{
   label: 'Feedback',
   icon: 'i-lucide-message-circle',
   to: 'https://github.com/nuxt-ui-templates/dashboard',
@@ -70,12 +84,15 @@ const links = [[{
   icon: 'i-lucide-info',
   to: 'https://github.com/nuxt-ui-templates/dashboard',
   target: '_blank'
-}]] satisfies NavigationMenuItem[][]
+}]])
+
+const mainLinks = computed(() => [links.value[1]!, links.value[0]!])
+const footerLinks = computed(() => links.value[2]!)
 
 const groups = computed(() => [{
   id: 'links',
   label: 'Go to',
-  items: links.flat()
+  items: links.value.flat().filter(item => item.type !== 'label')
 }, {
   id: 'code',
   label: 'Code',
@@ -133,15 +150,16 @@ onMounted(async () => {
 
         <UNavigationMenu
           :collapsed="collapsed"
-          :items="links[0]"
+          :items="mainLinks"
           orientation="vertical"
           tooltip
           popover
+          :ui="{ separator: 'hidden' }"
         />
 
         <UNavigationMenu
           :collapsed="collapsed"
-          :items="links[1]"
+          :items="footerLinks"
           orientation="vertical"
           tooltip
           class="mt-auto"

@@ -9,3 +9,4 @@ GENDER_ENUM_NAME: Final[str] = "gender"
 
 CODE_MAX_LENGTH: Final[int] = 20
 NAME_MAX_LENGTH: Final[int] = 50
+COLOR_MAX_LENGTH: Final[int] = 7

@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 
 from dishka import Provider, Scope, provide
 from domain.directory.repositories import CatechistRepository
+from domain.master_data.repositories import ScheduleActivityTypeRepository
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -14,6 +15,9 @@ from infrastructure.persistence.directory.repository import (
     SqlAlchemyCatechistRepository,
 )
 from infrastructure.persistence.engine import build_engine, build_session_factory
+from infrastructure.persistence.master_data.repository import (
+    SqlAlchemyScheduleActivityTypeRepository,
+)
 from infrastructure.persistence.settings import DatabaseSettings
 
 
@@ -65,3 +69,11 @@ class PersistenceProvider(Provider):
     ) -> CatechistRepository:
         """Provide the catechist repository backed by the request session."""
         return SqlAlchemyCatechistRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def schedule_activity_type_repository(
+        self,
+        session: AsyncSession,
+    ) -> ScheduleActivityTypeRepository:
+        """Provide the schedule activity type repository for the session."""
+        return SqlAlchemyScheduleActivityTypeRepository(session)

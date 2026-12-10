@@ -6,12 +6,14 @@ from infrastructure.persistence.seeding.runner import SeedReport, run_seeders
 from infrastructure.persistence.seeding.seeders import (
     CatechistSeeder,
     CatechistTitleSeeder,
+    ScheduleActivityTypeSeeder,
 )
 
 __all__ = [
     "SEEDERS",
     "CatechistSeeder",
     "CatechistTitleSeeder",
+    "ScheduleActivityTypeSeeder",
     "SeedOutcome",
     "SeedReport",
     "Seeder",

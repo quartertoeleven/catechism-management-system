@@ -4,5 +4,12 @@ from infrastructure.persistence.seeding.seeders.catechist import CatechistSeeder
 from infrastructure.persistence.seeding.seeders.catechist_title import (
     CatechistTitleSeeder,
 )
+from infrastructure.persistence.seeding.seeders.schedule_activity_type import (
+    ScheduleActivityTypeSeeder,
+)
 
-__all__ = ["CatechistSeeder", "CatechistTitleSeeder"]
+__all__ = [
+    "CatechistSeeder",
+    "CatechistTitleSeeder",
+    "ScheduleActivityTypeSeeder",
+]

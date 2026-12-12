@@ -51,14 +51,9 @@
     },
     "items": {
       "manageMasterData": "Quản lý dữ liệu gốc",
-      "masterDataOverview": "Tổng quan",
       "scheduleActivityTypes": "Loại hoạt động",
       "studyYears": "Năm học"
     }
-  },
-  "masterData": {
-    "title": "Quản lý dữ liệu gốc",
-    "placeholder": "Trang này đang được xây dựng."
   },
   "scheduleActivityTypes": {
     "title": "Loại hoạt động",

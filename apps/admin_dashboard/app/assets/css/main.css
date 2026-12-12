@@ -1,6 +1,10 @@
 @import "tailwindcss" theme(static);
 @import "@nuxt/ui";
 
+html, body {
+  @apply h-screen overflow-hidden;
+}
+
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
 

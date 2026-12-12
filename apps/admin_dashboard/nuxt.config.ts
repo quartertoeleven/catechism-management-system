@@ -22,6 +22,9 @@ export default defineNuxtConfig({
   routeRules: {
     '/api/**': {
       cors: true
+    },
+    '/admin/master-data': {
+      redirect: '/admin/master-data/schedule-activity-types'
     }
   },
 

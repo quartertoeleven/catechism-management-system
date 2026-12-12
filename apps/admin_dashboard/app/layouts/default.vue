@@ -73,13 +73,6 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
   type: 'trigger',
   defaultOpen: true,
   children: [{
-    label: t('navigation.items.masterDataOverview'),
-    to: '/admin/master-data',
-    exact: true,
-    onSelect: () => {
-      open.value = false
-    }
-  }, {
     label: t('navigation.items.scheduleActivityTypes'),
     to: '/admin/master-data/schedule-activity-types',
     onSelect: () => {

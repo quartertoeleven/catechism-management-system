@@ -58,11 +58,11 @@ class SqlAlchemyStudyYearRepository:
         *,
         include_inactive: bool = False,
     ) -> list[StudyYearEntity]:
-        """Return study years ordered by code."""
+        """Return study years ordered by id descending."""
         statement = select(StudyYear).where(StudyYear.is_deleted.is_(False))
         if not include_inactive:
             statement = statement.where(StudyYear.is_active.is_(True))
-        statement = statement.order_by(StudyYear.code)
+        statement = statement.order_by(StudyYear.id.desc())
         rows = await self._session.scalars(statement)
         return [_to_entity(row) for row in rows]
 

@@ -122,7 +122,7 @@
     "columns": {
       "code": "Mã",
       "name": "Tên",
-      "isCurrent": "Hiện tại",
+      "isCurrent": "Năm hiện tại",
       "isReadonly": "Khoá",
       "isActive": "Trạng thái"
     },

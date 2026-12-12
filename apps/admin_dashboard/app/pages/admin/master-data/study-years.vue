@@ -11,6 +11,7 @@ const { t } = useI18n()
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 const UTooltip = resolveComponent('UTooltip')
+const UIcon = resolveComponent('UIcon')
 
 const table = useTemplateRef('table')
 
@@ -76,21 +77,6 @@ function withTooltip(
   return h(UTooltip, { text }, { default: () => button })
 }
 
-function statusBadge(
-  value: boolean,
-  activeLabel: string,
-  inactiveLabel: string
-): ReturnType<typeof h> {
-  return h(
-    UBadge,
-    {
-      color: value ? 'success' : 'neutral',
-      variant: 'subtle'
-    },
-    () => value ? activeLabel : inactiveLabel
-  )
-}
-
 const columns: TableColumn<StudyYearResponse>[] = [
   {
     accessorKey: 'code',
@@ -103,11 +89,10 @@ const columns: TableColumn<StudyYearResponse>[] = [
   {
     accessorKey: 'is_current',
     header: t('studyYears.columns.isCurrent'),
-    cell: ({ row }) => statusBadge(
-      row.original.is_current,
-      t('studyYears.status.current'),
-      t('studyYears.status.notCurrent')
-    )
+    cell: ({ row }) => {
+      if (!row.original.is_current) return null
+      return h(UIcon, { name: 'i-lucide-check', class: 'size-6 font-bold text-success' })
+    }
   },
   {
     accessorKey: 'is_readonly',

@@ -95,6 +95,7 @@ source = { editable = "libs/application" }
 dependencies = [
     { name = "dishka" },
     { name = "domain" },
+    { name = "pydantic" },
     { name = "python-cqrs", extra = ["dishka"] },
 ]
 
@@ -102,6 +103,7 @@ dependencies = [
 requires-dist = [
     { name = "dishka", specifier = ">=1.10.1" },
     { name = "domain", editable = "libs/domain" },
+    { name = "pydantic", specifier = ">=2" },
     { name = "python-cqrs", extras = ["dishka"], specifier = ">=5.6.0" },
 ]
 

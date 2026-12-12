@@ -1,0 +1,1 @@
+"""Study year creation command."""

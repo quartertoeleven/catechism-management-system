@@ -2,6 +2,10 @@
 
 from typing import Final
 
+from application.common.audit import (
+    ActorCatechistNotFoundError,
+    CurrentActor,
+)
 from application.common.auth import Session, SessionStore
 from application.common.auth.use_cases.resolve_session_command import (
     ResolveSessionCommand,
@@ -17,6 +21,7 @@ from admin_dashboard_api.cookies import (
 )
 
 UNAUTHENTICATED_DETAIL: Final[str] = "Authentication required"
+CURRENT_ACTOR_STATE_KEY: Final[str] = "current_actor"
 
 
 @inject
@@ -43,6 +48,18 @@ async def require_session(
             response,
             settings,
             sessions.write(result.session),
+        )
+
+    if result.session.catechist_id is not None:
+        if result.catechist is None:
+            raise ActorCatechistNotFoundError(result.session.catechist_id)
+        setattr(
+            request.state,
+            CURRENT_ACTOR_STATE_KEY,
+            CurrentActor(
+                catechist_id=result.session.catechist_id,
+                code=result.catechist.code,
+            ),
         )
 
     return result.session

@@ -19,14 +19,15 @@ class RequestMediatorProvider(Provider):
 
     def __init__(
         self,
-        scope_strategy: ScopeStrategy = ScopeStrategy.SEND,
+        scope_strategy: ScopeStrategy = ScopeStrategy.NONE,
     ) -> None:
         self._scope_strategy = scope_strategy
         super().__init__()
 
-    @provide(scope=Scope.APP)
+    @provide(scope=Scope.REQUEST)
     def request_mediator(self, container: AsyncContainer) -> RequestMediator:
-        """Build the request mediator wired to this Dishka container."""
+        """Build the request mediator wired to the current request container."""
+
         return bootstrap(
             di_container=DishkaCQRSContainer(container),
             queries_mapper=bind_requests,

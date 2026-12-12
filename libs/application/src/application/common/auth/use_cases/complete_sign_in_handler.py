@@ -10,7 +10,7 @@ from application.common.auth.use_cases.complete_sign_in_command import (
 )
 
 
-class CompleteSignInHandler(
+class CompleteSignInCommandHandler(
     RequestHandler[CompleteSignInCommand, CompleteSignInResult]
 ):
     """Exchange the authorization code and build a session."""

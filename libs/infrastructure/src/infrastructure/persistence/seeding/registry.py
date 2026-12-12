@@ -6,9 +6,14 @@ from infrastructure.persistence.seeding.base import Seeder
 from infrastructure.persistence.seeding.seeders import (
     CatechistSeeder,
     CatechistTitleSeeder,
+    ScheduleActivityTypeSeeder,
 )
 
-SEEDERS: Final[tuple[Seeder, ...]] = (CatechistTitleSeeder(), CatechistSeeder())
+SEEDERS: Final[tuple[Seeder, ...]] = (
+    CatechistTitleSeeder(),
+    ScheduleActivityTypeSeeder(),
+    CatechistSeeder(),
+)
 
 
 def enabled_seeders() -> tuple[Seeder, ...]:

@@ -1,36 +1,39 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "nuxt": {
-      "type": "remote",
-      "url": "https://nuxt.com/mcp",
-      "enabled": true
-    },
-    "nuxt-ui": {
-      "type": "remote",
-      "url": "https://ui.nuxt.com/mcp",
-      "enabled": true
+    "servers": {
+      "nuxt": {
+        "type": "remote",
+        "url": "https://nuxt.com/mcp"
+      },
+      "nuxt-ui": {
+        "type": "remote",
+        "url": "https://ui.nuxt.com/mcp"
+      }
     }
   },
-  "permission": {
-    "bash": {
-      "git *": "deny",
-      "rm *": "deny",
-      "mv *": "deny"
-    },
-    "read": {
-      "*": "allow",
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow"
-    },
-    "grep": {
-      "**/.env*": "deny",
-      "**/.env.example": "allow"
-    },
-    "glob": {
-      "**/.env*": "deny",
-      "**/.env.example": "allow"
-    }
-  }
+  "permissions": [
+    // Shell rules (ordered: last matching rule wins)
+    { "action": "shell", "resource": "git *", "effect": "deny" },
+    { "action": "shell", "resource": "rm *", "effect": "deny" },
+    { "action": "shell", "resource": "mv *", "effect": "deny" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch *", "effect": "allow" },
+
+    // Read rules
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+
+    // Grep rules
+    { "action": "grep", "resource": "**/.env*", "effect": "deny" },
+    { "action": "grep", "resource": "**/.env.example", "effect": "allow" },
+
+    // Glob rules
+    { "action": "glob", "resource": "**/.env*", "effect": "deny" },
+    { "action": "glob", "resource": "**/.env.example", "effect": "allow" }
+  ]
 }

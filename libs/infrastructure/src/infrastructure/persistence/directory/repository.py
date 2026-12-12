@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 
 from domain.directory.catechist import Catechist as CatechistEntity
 from domain.directory.enums import Gender
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from infrastructure.persistence.directory.catechist import Catechist
@@ -20,9 +22,25 @@ class SqlAlchemyCatechistRepository:
     async def get(self, catechist_id: uuid.UUID) -> CatechistEntity | None:
         """Return the catechist with the given id, if any."""
         row = await self._session.get(Catechist, catechist_id)
-        if row is None:
+        if row is None or row.is_deleted:
             return None
         return _to_entity(row)
+
+    async def get_many_by_codes(
+        self,
+        codes: Collection[str],
+    ) -> list[CatechistEntity]:
+        """Return catechists matching the given codes."""
+        if not codes:
+            return []
+
+        rows = await self._session.scalars(
+            select(Catechist).where(
+                Catechist.code.in_(codes),
+                Catechist.is_deleted.is_(False),
+            )
+        )
+        return [_to_entity(row) for row in rows]
 
 
 def _to_entity(row: Catechist) -> CatechistEntity:
@@ -35,4 +53,10 @@ def _to_entity(row: Catechist) -> CatechistEntity:
         last_name=row.last_name,
         gender=Gender(row.gender),
         title_id=row.title_id,
+        is_active=row.is_active,
+        is_deleted=row.is_deleted,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+        created_by=row.created_by,
+        updated_by=row.updated_by,
     )

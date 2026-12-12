@@ -1,0 +1,1 @@
+"""Study year deletion command."""

@@ -2,5 +2,8 @@
 
 from admin_dashboard_api.controllers.auth_controller import router as auth_router
 from admin_dashboard_api.controllers.health_controller import router as health_router
+from admin_dashboard_api.controllers.master_data_controller import (
+    router as master_data_router,
+)
 
-__all__ = ("auth_router", "health_router")
+__all__ = ("auth_router", "health_router", "master_data_router")

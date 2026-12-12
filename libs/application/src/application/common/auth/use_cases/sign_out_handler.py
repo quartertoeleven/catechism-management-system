@@ -11,7 +11,7 @@ from application.common.auth.use_cases.sign_out_command import (
 )
 
 
-class SignOutHandler(RequestHandler[SignOutCommand, SignOutResult]):
+class SignOutCommandHandler(RequestHandler[SignOutCommand, SignOutResult]):
     """Build the provider sign-out URL."""
 
     def __init__(self, service: AuthenticationService) -> None:

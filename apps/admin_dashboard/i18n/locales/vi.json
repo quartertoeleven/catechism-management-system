@@ -28,5 +28,191 @@
       },
       "unknown": "Đã có lỗi xảy ra trong quá trình đăng nhập."
     }
+  },
+  "common": {
+    "total": "Tổng cộng {count} mục.",
+    "system": "Hệ thống",
+    "audit": {
+      "created": "Tạo bởi {user} - ngày {timestamp}",
+      "updated": "Cập nhật bởi {user} - ngày {timestamp}"
+    },
+    "colorPicker": {
+      "noColor": "Chưa chọn màu",
+      "clear": "Xoá màu",
+      "suggested": "Màu gợi ý",
+      "refreshSuggested": "Gợi ý màu khác",
+      "selectColor": "Chọn màu {color}"
+    }
+  },
+  "navigation": {
+    "groups": {
+      "deprecated": "(sẽ xoá)",
+      "admin": "Khu vực quản trị"
+    },
+    "items": {
+      "manageMasterData": "Quản lý dữ liệu gốc",
+      "masterDataOverview": "Tổng quan",
+      "scheduleActivityTypes": "Loại hoạt động",
+      "studyYears": "Năm học"
+    }
+  },
+  "masterData": {
+    "title": "Quản lý dữ liệu gốc",
+    "placeholder": "Trang này đang được xây dựng."
+  },
+  "scheduleActivityTypes": {
+    "title": "Loại hoạt động",
+    "add": "Thêm mới",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên",
+      "color": "Màu",
+      "isActive": "Trạng thái"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "form": {
+      "title": "Thêm loại hoạt động",
+      "description": "Tạo một loại hoạt động mới.",
+      "editTitle": "Sửa loại hoạt động",
+      "editDescription": "Cập nhật thông tin loại hoạt động.",
+      "codePlaceholder": "VD: TINHNGUYEN",
+      "namePlaceholder": "VD: Tĩnh nguyện",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm loại hoạt động",
+      "success": "Đã thêm loại hoạt động \"{name}\".",
+      "error": "Không thể thêm loại hoạt động.",
+      "updateSuccessTitle": "Đã cập nhật loại hoạt động",
+      "updateSuccess": "Đã cập nhật loại hoạt động \"{name}\".",
+      "updateError": "Không thể cập nhật loại hoạt động.",
+      "notFound": "Loại hoạt động không còn tồn tại.",
+      "detailError": "Không thể tải thông tin loại hoạt động.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã.",
+        "codeMax": "Mã không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên.",
+        "nameMax": "Tên không được vượt quá {max} ký tự.",
+        "colorInvalid": "Màu phải là mã hex 6 ký tự, ví dụ #2b7fff."
+      }
+    },
+    "loading": "Đang tải danh sách loại hoạt động.",
+    "empty": "Chưa có loại hoạt động nào.",
+    "error": "Không thể tải danh sách loại hoạt động.",
+    "retry": "Thử lại",
+    "deleteDialog": {
+      "title": "Xoá loại hoạt động",
+      "description": "Bạn có chắc muốn xoá loại hoạt động này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá loại hoạt động",
+      "success": "Đã xoá loại hoạt động \"{name}\".",
+      "error": "Không thể xoá loại hoạt động.",
+      "notFound": "Loại hoạt động không còn tồn tại."
+    }
+  },
+  "studyYears": {
+    "title": "Năm học",
+    "add": "Thêm mới",
+    "loading": "Đang tải danh sách năm học.",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên",
+      "isCurrent": "Hiện tại",
+      "isReadonly": "Khoá",
+      "isActive": "Trạng thái"
+    },
+    "status": {
+      "current": "Đang dùng",
+      "notCurrent": "Không dùng",
+      "readonly": "Đã khoá",
+      "editable": "Có thể sửa",
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "setCurrent": "Đặt làm hiện tại",
+      "lock": "Khoá",
+      "unlock": "Mở khoá"
+    },
+    "form": {
+      "title": "Thêm năm học",
+      "description": "Tạo một năm học mới.",
+      "editTitle": "Sửa năm học",
+      "editDescription": "Cập nhật thông tin năm học.",
+      "codePlaceholder": "VD: 2025_2026",
+      "namePlaceholder": "VD: Năm học 2025-2026",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm năm học",
+      "success": "Đã thêm năm học \"{name}\".",
+      "error": "Không thể thêm năm học.",
+      "updateSuccessTitle": "Đã cập nhật năm học",
+      "updateSuccess": "Đã cập nhật năm học \"{name}\".",
+      "updateError": "Không thể cập nhật năm học.",
+      "notFound": "Năm học không còn tồn tại.",
+      "detailError": "Không thể tải thông tin năm học.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã.",
+        "codeMax": "Mã không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên.",
+        "nameMax": "Tên không được vượt quá {max} ký tự."
+      }
+    },
+    "empty": "Chưa có năm học nào.",
+    "error": "Không thể tải danh sách năm học.",
+    "retry": "Thử lại",
+    "deleteDialog": {
+      "title": "Xoá năm học",
+      "description": "Bạn có chắc muốn xoá năm học này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá năm học",
+      "success": "Đã xoá năm học \"{name}\".",
+      "error": "Không thể xoá năm học.",
+      "notFound": "Năm học không còn tồn tại.",
+      "blocked": "Không thể xoá năm học đang hiện tại hoặc đã bị khoá."
+    },
+    "currentDialog": {
+      "title": "Đặt làm năm học hiện tại",
+      "description": "Năm học hiện tại cũ sẽ được thay thế. Bạn có chắc muốn tiếp tục?",
+      "cancel": "Huỷ",
+      "confirm": "Đặt làm hiện tại",
+      "successTitle": "Đã đặt năm học hiện tại",
+      "success": "Đã đặt \"{name}\" làm năm học hiện tại.",
+      "notFound": "Năm học không còn tồn tại.",
+      "readonly": "Không thể đặt năm học đã bị khoá làm hiện tại.",
+      "error": "Không thể đặt năm học làm hiện tại."
+    },
+    "readonlyDialog": {
+      "lockTitle": "Khoá năm học",
+      "lockDescription": "Năm học đã khoá sẽ không thể xoá hoặc dùng để đặt làm hiện tại.",
+      "unlockTitle": "Mở khoá năm học",
+      "unlockDescription": "Mở khoá để năm học có thể được sửa, xoá hoặc đặt làm hiện tại.",
+      "cancel": "Huỷ",
+      "lockConfirm": "Khoá",
+      "unlockConfirm": "Mở khoá",
+      "lockSuccessTitle": "Đã khoá năm học",
+      "unlockSuccessTitle": "Đã mở khoá năm học",
+      "lockSuccess": "Đã khoá năm học \"{name}\".",
+      "unlockSuccess": "Đã mở khoá năm học \"{name}\".",
+      "notFound": "Năm học không còn tồn tại.",
+      "current": "Không thể khoá năm học đang hiện tại.",
+      "error": "Không thể thay đổi trạng thái khoá."
+    }
   }
 }

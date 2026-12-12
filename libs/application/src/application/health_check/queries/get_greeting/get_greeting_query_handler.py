@@ -2,7 +2,7 @@
 
 from cqrs import RequestHandler
 
-from application.health_check.greeting_query import (
+from application.health_check.queries.get_greeting.get_greeting_query import (
     HELLO_MESSAGE_TEMPLATE,
     GetGreetingQuery,
     GetGreetingResult,

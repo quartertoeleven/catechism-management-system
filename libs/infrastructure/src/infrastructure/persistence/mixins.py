@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Text, Uuid, func
+from sqlalchemy import Boolean, DateTime, Text, Uuid, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -16,6 +16,26 @@ class Uuid7PrimaryKeyMixin:
         default=uuid.uuid7,
         server_default=func.uuidv7(),
         sort_order=-10,
+    )
+
+
+class IsActiveMixin:
+    """Flag a record as active or inactive."""
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=text("true"),
+    )
+
+
+class SoftDeleteMixin:
+    """Flag a record as deleted without removing the row."""
+
+    is_deleted: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=text("false"),
     )
 
 

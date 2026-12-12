@@ -2,7 +2,7 @@
 
 from cqrs import RequestHandler
 
-from application.health_check.health_check_query import (
+from application.health_check.queries.get_health.get_health_query import (
     GetHealthQuery,
     GetHealthResult,
 )

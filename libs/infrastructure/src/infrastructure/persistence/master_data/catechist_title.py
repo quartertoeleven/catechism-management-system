@@ -7,19 +7,18 @@ from typing import TYPE_CHECKING, ClassVar
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from infrastructure.persistence.base import Base
+from infrastructure.persistence.base import BaseEntity
 from infrastructure.persistence.constants import (
     CODE_MAX_LENGTH,
     MASTER_DATA_SCHEMA,
     NAME_MAX_LENGTH,
 )
-from infrastructure.persistence.mixins import AuditMixin, Uuid7PrimaryKeyMixin
 
 if TYPE_CHECKING:
     from infrastructure.persistence.directory.catechist import Catechist
 
 
-class CatechistTitle(Uuid7PrimaryKeyMixin, AuditMixin, Base):
+class CatechistTitle(BaseEntity):
     """Classification assigned to a catechist."""
 
     __tablename__ = "catechist_titles"

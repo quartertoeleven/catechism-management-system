@@ -2,6 +2,16 @@
 
 from infrastructure.persistence.base import Base
 from infrastructure.persistence.directory import Catechist
-from infrastructure.persistence.master_data import CatechistTitle
+from infrastructure.persistence.master_data import (
+    CatechistTitle,
+    ScheduleActivityType,
+    StudyYear,
+)
 
-__all__ = ["Base", "Catechist", "CatechistTitle"]
+__all__ = [
+    "Base",
+    "Catechist",
+    "CatechistTitle",
+    "ScheduleActivityType",
+    "StudyYear",
+]

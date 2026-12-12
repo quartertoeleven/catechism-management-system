@@ -17,9 +17,10 @@ interface SessionResponse {
   catechist: SessionCatechist | null
 }
 
-const SESSION_PATH = '/auth/session'
-const LOGIN_PATH = '/auth/login'
-const LOGOUT_PATH = '/auth/logout'
+const API_PREFIX = '/api'
+const SESSION_PATH = `${API_PREFIX}/auth/session`
+const LOGIN_PATH = `${API_PREFIX}/auth/login`
+const LOGOUT_PATH = `${API_PREFIX}/auth/logout`
 const DEFAULT_RETURN_TO = '/'
 
 const ANONYMOUS_SESSION: SessionResponse = {

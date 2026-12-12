@@ -2,8 +2,13 @@
 
 from collections.abc import AsyncIterator
 
+from application.common.unit_of_work import UnitOfWork
 from dishka import Provider, Scope, provide
 from domain.directory.repositories import CatechistRepository
+from domain.master_data.repositories import (
+    ScheduleActivityTypeRepository,
+    StudyYearRepository,
+)
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -14,7 +19,14 @@ from infrastructure.persistence.directory.repository import (
     SqlAlchemyCatechistRepository,
 )
 from infrastructure.persistence.engine import build_engine, build_session_factory
+from infrastructure.persistence.master_data.repository import (
+    SqlAlchemyScheduleActivityTypeRepository,
+)
+from infrastructure.persistence.master_data.study_year_repository import (
+    SqlAlchemyStudyYearRepository,
+)
 from infrastructure.persistence.settings import DatabaseSettings
+from infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
 
 
 class PersistenceProvider(Provider):
@@ -65,3 +77,24 @@ class PersistenceProvider(Provider):
     ) -> CatechistRepository:
         """Provide the catechist repository backed by the request session."""
         return SqlAlchemyCatechistRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def schedule_activity_type_repository(
+        self,
+        session: AsyncSession,
+    ) -> ScheduleActivityTypeRepository:
+        """Provide the schedule activity type repository for the session."""
+        return SqlAlchemyScheduleActivityTypeRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def study_year_repository(
+        self,
+        session: AsyncSession,
+    ) -> StudyYearRepository:
+        """Provide the study year repository for the session."""
+        return SqlAlchemyStudyYearRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def unit_of_work(self, session: AsyncSession) -> UnitOfWork:
+        """Provide the unit of work for the request session."""
+        return SqlAlchemyUnitOfWork(session)

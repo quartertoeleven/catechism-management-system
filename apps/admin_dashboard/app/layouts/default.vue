@@ -85,6 +85,12 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     onSelect: () => {
       open.value = false
     }
+  }, {
+    label: t('navigation.items.studyYears'),
+    to: '/admin/master-data/study-years',
+    onSelect: () => {
+      open.value = false
+    }
   }]
 }], [{
   label: 'Feedback',

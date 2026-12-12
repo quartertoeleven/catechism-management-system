@@ -12,7 +12,7 @@ from application.master_data.schedule_activity_type_views import (
 )
 
 
-class ListScheduleActivityTypesHandler(
+class ListScheduleActivityTypesQueryHandler(
     RequestHandler[ListScheduleActivityTypesQuery, ListScheduleActivityTypesResult]
 ):
     """Read schedule activity types from the repository."""

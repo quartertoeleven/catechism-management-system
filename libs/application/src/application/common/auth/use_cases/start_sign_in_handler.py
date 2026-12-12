@@ -10,7 +10,7 @@ from application.common.auth.use_cases.start_sign_in_command import (
 )
 
 
-class StartSignInHandler(RequestHandler[StartSignInCommand, StartSignInResult]):
+class StartSignInCommandHandler(RequestHandler[StartSignInCommand, StartSignInResult]):
     """Build the provider authorization URL and flow state."""
 
     def __init__(self, service: AuthenticationService) -> None:

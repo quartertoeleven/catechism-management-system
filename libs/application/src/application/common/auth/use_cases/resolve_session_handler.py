@@ -12,7 +12,7 @@ from application.common.auth.use_cases.resolve_session_command import (
 from application.common.auth.use_cases.views import CatechistView, UserView
 
 
-class ResolveSessionHandler(
+class ResolveSessionCommandHandler(
     RequestHandler[ResolveSessionCommand, ResolveSessionResult]
 ):
     """Refresh the session when required and describe the authenticated user."""

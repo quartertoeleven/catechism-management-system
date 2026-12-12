@@ -7,9 +7,15 @@ from infrastructure.persistence.master_data.repository import (
 from infrastructure.persistence.master_data.schedule_activity_type import (
     ScheduleActivityType,
 )
+from infrastructure.persistence.master_data.study_year import StudyYear
+from infrastructure.persistence.master_data.study_year_repository import (
+    SqlAlchemyStudyYearRepository,
+)
 
 __all__ = [
     "CatechistTitle",
     "ScheduleActivityType",
     "SqlAlchemyScheduleActivityTypeRepository",
+    "SqlAlchemyStudyYearRepository",
+    "StudyYear",
 ]

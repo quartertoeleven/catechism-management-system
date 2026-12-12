@@ -17,7 +17,7 @@ from application.master_data.schedule_activity_type_views import (
 )
 
 
-class GetScheduleActivityTypeHandler(
+class GetScheduleActivityTypeQueryHandler(
     RequestHandler[GetScheduleActivityTypeQuery, GetScheduleActivityTypeResult]
 ):
     """Read a single schedule activity type with audit metadata."""

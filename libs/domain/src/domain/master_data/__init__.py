@@ -4,9 +4,18 @@ from domain.master_data.errors import (
     ScheduleActivityTypeCodeAlreadyExistsError,
     ScheduleActivityTypeNotFoundError,
     ScheduleActivityTypeSystemError,
+    StudyYearCodeAlreadyExistsError,
+    StudyYearCurrentError,
+    StudyYearCurrentLockError,
+    StudyYearNotFoundError,
+    StudyYearReadonlyError,
 )
-from domain.master_data.repositories import ScheduleActivityTypeRepository
+from domain.master_data.repositories import (
+    ScheduleActivityTypeRepository,
+    StudyYearRepository,
+)
 from domain.master_data.schedule_activity_type import ScheduleActivityType
+from domain.master_data.study_year import StudyYear
 
 __all__ = [
     "ScheduleActivityType",
@@ -14,4 +23,11 @@ __all__ = [
     "ScheduleActivityTypeNotFoundError",
     "ScheduleActivityTypeRepository",
     "ScheduleActivityTypeSystemError",
+    "StudyYear",
+    "StudyYearCodeAlreadyExistsError",
+    "StudyYearCurrentError",
+    "StudyYearCurrentLockError",
+    "StudyYearNotFoundError",
+    "StudyYearReadonlyError",
+    "StudyYearRepository",
 ]

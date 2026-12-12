@@ -14,7 +14,7 @@ from application.master_data.commands.delete_schedule_activity_type.delete_sched
 )
 
 
-class DeleteScheduleActivityTypeHandler(
+class DeleteScheduleActivityTypeCommandHandler(
     RequestHandler[DeleteScheduleActivityTypeCommand, None],
 ):
     """Soft-delete a schedule activity type and commit it."""

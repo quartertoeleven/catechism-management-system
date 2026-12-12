@@ -17,7 +17,7 @@ from application.master_data.schedule_activity_type_views import (
 )
 
 
-class UpdateScheduleActivityTypeHandler(
+class UpdateScheduleActivityTypeCommandHandler(
     RequestHandler[
         UpdateScheduleActivityTypeCommand,
         UpdateScheduleActivityTypeResult,

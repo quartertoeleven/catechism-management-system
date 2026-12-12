@@ -10,6 +10,7 @@ const { t } = useI18n()
 
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
+const UTooltip = resolveComponent('UTooltip')
 
 const table = useTemplateRef('table')
 
@@ -18,7 +19,7 @@ const pagination = ref({
   pageSize: 10
 })
 
-const { data, status, error, refresh } = await useAsyncData(
+const { data, status, error, refresh } = useAsyncData(
   'schedule-activity-types',
   () => listScheduleActivityTypes({}),
   { default: () => ({ items: [] }) }
@@ -44,6 +45,13 @@ function openEdit(activityTypeId: string): void {
 function openDelete(activityType: ScheduleActivityTypeResponse): void {
   deleteTarget.value = activityType
   deleteOpen.value = true
+}
+
+function withTooltip(
+  text: string,
+  button: ReturnType<typeof h>
+): ReturnType<typeof h> {
+  return h(UTooltip, { text }, { default: () => button })
 }
 
 function colorValue(color: string | null | undefined): string | undefined {
@@ -90,24 +98,30 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
   {
     id: 'actions',
     cell: ({ row }) => h('div', { class: 'flex justify-end gap-1' }, [
-      h(UButton, {
-        'icon': 'i-lucide-pencil',
-        'color': 'neutral',
-        'variant': 'ghost',
-        'size': 'sm',
-        'aria-label': t('scheduleActivityTypes.actions.edit'),
-        'onClick': () => openEdit(row.original.id)
-      }),
+      withTooltip(
+        t('scheduleActivityTypes.actions.edit'),
+        h(UButton, {
+          'icon': 'i-lucide-pencil',
+          'color': 'neutral',
+          'variant': 'ghost',
+          'size': 'sm',
+          'aria-label': t('scheduleActivityTypes.actions.edit'),
+          'onClick': () => openEdit(row.original.id)
+        })
+      ),
       ...(row.original.is_system
         ? []
-        : [h(UButton, {
-            'icon': 'i-lucide-trash',
-            'color': 'error',
-            'variant': 'ghost',
-            'size': 'sm',
-            'aria-label': t('scheduleActivityTypes.actions.delete'),
-            'onClick': () => openDelete(row.original)
-          })])
+        : [withTooltip(
+            t('scheduleActivityTypes.actions.delete'),
+            h(UButton, {
+              'icon': 'i-lucide-trash',
+              'color': 'error',
+              'variant': 'ghost',
+              'size': 'sm',
+              'aria-label': t('scheduleActivityTypes.actions.delete'),
+              'onClick': () => openDelete(row.original)
+            })
+          )])
     ])
   }
 ]
@@ -160,7 +174,33 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
         </template>
       </UAlert>
 
+      <div
+        v-if="status === 'pending'"
+        class="space-y-2"
+        :aria-label="t('scheduleActivityTypes.loading')"
+      >
+        <div class="grid grid-cols-5 gap-4 px-4 py-2">
+          <USkeleton
+            v-for="column in 5"
+            :key="`header-${column}`"
+            class="h-4 w-full"
+          />
+        </div>
+        <div
+          v-for="row in 8"
+          :key="`row-${row}`"
+          class="grid grid-cols-5 gap-4 border-t border-default px-4 py-3"
+        >
+          <USkeleton
+            v-for="column in 5"
+            :key="`cell-${row}-${column}`"
+            class="h-8 w-full"
+          />
+        </div>
+      </div>
+
       <UTable
+        v-else
         ref="table"
         v-model:pagination="pagination"
         :pagination-options="{
@@ -169,7 +209,6 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
         class="shrink-0"
         :data="rows"
         :columns="columns"
-        :loading="status === 'pending'"
         :empty="t('scheduleActivityTypes.empty')"
         :ui="{
           base: 'table-fixed border-separate border-spacing-0',

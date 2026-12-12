@@ -9,6 +9,8 @@ export default defineNuxtPlugin(() => {
   const { resetSession } = useAuth()
 
   client.setConfig({
+    baseURL: '/',
+    credentials: 'include',
     onResponse: async ({ response }) => {
       if (response.status !== UNAUTHORIZED_STATUS) {
         return

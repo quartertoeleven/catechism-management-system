@@ -1,7 +1,10 @@
 """Health check controller."""
 
-from application.health_check.greeting_query import DEFAULT_NAME, GetGreetingQuery
-from application.health_check.health_check_query import (
+from application.health_check.queries.get_greeting.get_greeting_query import (
+    DEFAULT_NAME,
+    GetGreetingQuery,
+)
+from application.health_check.queries.get_health.get_health_query import (
     GetHealthQuery,
     HealthStatus,
 )

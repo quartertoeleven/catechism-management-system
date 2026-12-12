@@ -2,11 +2,23 @@
 
 from typing import Final
 
+from domain.master_data.constants import (
+    CODE_MAX_LENGTH,
+    NAME_MAX_LENGTH,
+)
+
+__all__ = [
+    "CODE_MAX_LENGTH",
+    "COLOR_MAX_LENGTH",
+    "DIRECTORY_SCHEMA",
+    "GENDER_ENUM_NAME",
+    "MASTER_DATA_SCHEMA",
+    "NAME_MAX_LENGTH",
+]
+
 DIRECTORY_SCHEMA: Final[str] = "directory"
 MASTER_DATA_SCHEMA: Final[str] = "master_data"
 
 GENDER_ENUM_NAME: Final[str] = "gender"
 
-CODE_MAX_LENGTH: Final[int] = 20
-NAME_MAX_LENGTH: Final[int] = 50
 COLOR_MAX_LENGTH: Final[int] = 7

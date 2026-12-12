@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 
+from application.common.unit_of_work import UnitOfWork
 from dishka import Provider, Scope, provide
 from domain.directory.repositories import CatechistRepository
 from domain.master_data.repositories import ScheduleActivityTypeRepository
@@ -19,6 +20,7 @@ from infrastructure.persistence.master_data.repository import (
     SqlAlchemyScheduleActivityTypeRepository,
 )
 from infrastructure.persistence.settings import DatabaseSettings
+from infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
 
 
 class PersistenceProvider(Provider):
@@ -77,3 +79,8 @@ class PersistenceProvider(Provider):
     ) -> ScheduleActivityTypeRepository:
         """Provide the schedule activity type repository for the session."""
         return SqlAlchemyScheduleActivityTypeRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def unit_of_work(self, session: AsyncSession) -> UnitOfWork:
+        """Provide the unit of work for the request session."""
+        return SqlAlchemyUnitOfWork(session)

@@ -29,17 +29,93 @@
       "unknown": "Đã có lỗi xảy ra trong quá trình đăng nhập."
     }
   },
+  "common": {
+    "total": "Tổng cộng {count} mục.",
+    "system": "Hệ thống",
+    "audit": {
+      "created": "Tạo bởi {user} - ngày {timestamp}",
+      "updated": "Cập nhật bởi {user} - ngày {timestamp}"
+    },
+    "colorPicker": {
+      "noColor": "Chưa chọn màu",
+      "clear": "Xoá màu",
+      "suggested": "Màu gợi ý",
+      "refreshSuggested": "Gợi ý màu khác",
+      "selectColor": "Chọn màu {color}"
+    }
+  },
   "navigation": {
     "groups": {
       "deprecated": "(sẽ xoá)",
       "admin": "Khu vực quản trị"
     },
     "items": {
-      "manageMasterData": "Quản lý dữ liệu gốc"
+      "manageMasterData": "Quản lý dữ liệu gốc",
+      "masterDataOverview": "Tổng quan",
+      "scheduleActivityTypes": "Loại hoạt động"
     }
   },
   "masterData": {
     "title": "Quản lý dữ liệu gốc",
     "placeholder": "Trang này đang được xây dựng."
+  },
+  "scheduleActivityTypes": {
+    "title": "Loại hoạt động",
+    "add": "Thêm mới",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên",
+      "color": "Màu",
+      "isActive": "Trạng thái"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "form": {
+      "title": "Thêm loại hoạt động",
+      "description": "Tạo một loại hoạt động mới.",
+      "editTitle": "Sửa loại hoạt động",
+      "editDescription": "Cập nhật thông tin loại hoạt động.",
+      "codePlaceholder": "VD: TINHNGUYEN",
+      "namePlaceholder": "VD: Tĩnh nguyện",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm loại hoạt động",
+      "success": "Đã thêm loại hoạt động \"{name}\".",
+      "error": "Không thể thêm loại hoạt động.",
+      "updateSuccessTitle": "Đã cập nhật loại hoạt động",
+      "updateSuccess": "Đã cập nhật loại hoạt động \"{name}\".",
+      "updateError": "Không thể cập nhật loại hoạt động.",
+      "notFound": "Loại hoạt động không còn tồn tại.",
+      "detailError": "Không thể tải thông tin loại hoạt động.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã.",
+        "codeMax": "Mã không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên.",
+        "nameMax": "Tên không được vượt quá {max} ký tự.",
+        "colorInvalid": "Màu phải là mã hex 6 ký tự, ví dụ #2b7fff."
+      }
+    },
+    "empty": "Chưa có loại hoạt động nào.",
+    "error": "Không thể tải danh sách loại hoạt động.",
+    "retry": "Thử lại",
+    "deleteDialog": {
+      "title": "Xoá loại hoạt động",
+      "description": "Bạn có chắc muốn xoá loại hoạt động này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá loại hoạt động",
+      "success": "Đã xoá loại hoạt động \"{name}\".",
+      "error": "Không thể xoá loại hoạt động.",
+      "notFound": "Loại hoạt động không còn tồn tại."
+    }
   }
 }

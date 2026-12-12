@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 from typing import Protocol
 
 from domain.directory.catechist import Catechist
@@ -13,4 +14,11 @@ class CatechistRepository(Protocol):
 
     async def get(self, catechist_id: uuid.UUID) -> Catechist | None:
         """Return the catechist with the given id, if any."""
+        ...
+
+    async def get_many_by_codes(
+        self,
+        codes: Collection[str],
+    ) -> list[Catechist]:
+        """Return catechists matching the given codes."""
         ...

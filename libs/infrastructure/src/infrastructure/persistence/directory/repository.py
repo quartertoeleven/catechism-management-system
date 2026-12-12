@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 
 from domain.directory.catechist import Catechist as CatechistEntity
 from domain.directory.enums import Gender
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from infrastructure.persistence.directory.catechist import Catechist
@@ -23,6 +25,19 @@ class SqlAlchemyCatechistRepository:
         if row is None:
             return None
         return _to_entity(row)
+
+    async def get_many_by_codes(
+        self,
+        codes: Collection[str],
+    ) -> list[CatechistEntity]:
+        """Return catechists matching the given codes."""
+        if not codes:
+            return []
+
+        rows = await self._session.scalars(
+            select(Catechist).where(Catechist.code.in_(codes))
+        )
+        return [_to_entity(row) for row in rows]
 
 
 def _to_entity(row: Catechist) -> CatechistEntity:

@@ -70,10 +70,22 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
 }, {
   label: t('navigation.items.manageMasterData'),
   icon: 'i-lucide-database',
-  to: '/admin/master-data',
-  onSelect: () => {
-    open.value = false
-  }
+  type: 'trigger',
+  defaultOpen: true,
+  children: [{
+    label: t('navigation.items.masterDataOverview'),
+    to: '/admin/master-data',
+    exact: true,
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: t('navigation.items.scheduleActivityTypes'),
+    to: '/admin/master-data/schedule-activity-types',
+    onSelect: () => {
+      open.value = false
+    }
+  }]
 }], [{
   label: 'Feedback',
   icon: 'i-lucide-message-circle',

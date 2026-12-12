@@ -1,17 +1,21 @@
 """Health check feature."""
 
-from application.health_check.greeting_handler import GetGreetingQueryHandler
-from application.health_check.greeting_query import (
+from application.health_check.queries.get_greeting.get_greeting_query import (
     DEFAULT_NAME,
     GetGreetingQuery,
     GetGreetingResult,
 )
-from application.health_check.health_check_handler import GetHealthQueryHandler
-from application.health_check.health_check_query import (
+from application.health_check.queries.get_greeting.get_greeting_query_handler import (
+    GetGreetingQueryHandler,
+)
+from application.health_check.queries.get_health.get_health_query import (
     HEALTH_STATUS_OK,
     GetHealthQuery,
     GetHealthResult,
     HealthStatus,
+)
+from application.health_check.queries.get_health.get_health_query_handler import (
+    GetHealthQueryHandler,
 )
 
 __all__ = (

@@ -17,11 +17,18 @@ from infrastructure.persistence.constants import (
 from infrastructure.persistence.mixins import (
     AuditMixin,
     IsActiveMixin,
+    SoftDeleteMixin,
     Uuid7PrimaryKeyMixin,
 )
 
 
-class ScheduleActivityType(Uuid7PrimaryKeyMixin, IsActiveMixin, AuditMixin, Base):
+class ScheduleActivityType(
+    Uuid7PrimaryKeyMixin,
+    IsActiveMixin,
+    SoftDeleteMixin,
+    AuditMixin,
+    Base,
+):
     """Type of activity that can appear on a schedule."""
 
     __tablename__ = "schedule_activity_types"

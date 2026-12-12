@@ -20,12 +20,22 @@ class Uuid7PrimaryKeyMixin:
 
 
 class IsActiveMixin:
-    """Flag a record as active or soft-deleted."""
+    """Flag a record as active or inactive."""
 
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
         server_default=text("true"),
+    )
+
+
+class SoftDeleteMixin:
+    """Flag a record as deleted without removing the row."""
+
+    is_deleted: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        server_default=text("false"),
     )
 
 

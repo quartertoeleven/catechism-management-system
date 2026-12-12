@@ -2,7 +2,10 @@
 
 from typing import Final
 
-from application.common.audit import CurrentActor
+from application.common.audit import (
+    ActorCatechistNotFoundError,
+    CurrentActor,
+)
 from application.common.auth import Session, SessionStore
 from application.common.auth.use_cases.resolve_session_command import (
     ResolveSessionCommand,
@@ -48,10 +51,15 @@ async def require_session(
         )
 
     if result.session.catechist_id is not None:
+        if result.catechist is None:
+            raise ActorCatechistNotFoundError(result.session.catechist_id)
         setattr(
             request.state,
             CURRENT_ACTOR_STATE_KEY,
-            CurrentActor(catechist_id=result.session.catechist_id),
+            CurrentActor(
+                catechist_id=result.session.catechist_id,
+                code=result.catechist.code,
+            ),
         )
 
     return result.session

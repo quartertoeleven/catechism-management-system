@@ -9,7 +9,7 @@ from domain.directory.enums import Gender
 from sqlalchemy import Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from infrastructure.persistence.base import Base
+from infrastructure.persistence.base import BaseEntity
 from infrastructure.persistence.constants import (
     CODE_MAX_LENGTH,
     DIRECTORY_SCHEMA,
@@ -17,7 +17,6 @@ from infrastructure.persistence.constants import (
     MASTER_DATA_SCHEMA,
     NAME_MAX_LENGTH,
 )
-from infrastructure.persistence.mixins import AuditMixin, Uuid7PrimaryKeyMixin
 
 if TYPE_CHECKING:
     from infrastructure.persistence.master_data.catechist_title import (
@@ -25,7 +24,7 @@ if TYPE_CHECKING:
     )
 
 
-class Catechist(Uuid7PrimaryKeyMixin, AuditMixin, Base):
+class Catechist(BaseEntity):
     """Person who teaches catechism."""
 
     __tablename__ = "catechists"

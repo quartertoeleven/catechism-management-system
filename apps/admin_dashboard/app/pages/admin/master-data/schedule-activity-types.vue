@@ -127,12 +127,12 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
             icon="i-lucide-plus"
             @click="openCreate"
           />
-          <MasterDataScheduleActivityTypeFormModal
+          <MasterDataScheduleActivityTypeFormDialog
             v-model:open="formOpen"
             :activity-type-id="selectedTypeId"
             @saved="refresh()"
           />
-          <MasterDataScheduleActivityTypeDeleteModal
+          <MasterDataScheduleActivityTypeDeleteDialog
             v-model:open="deleteOpen"
             :activity-type="deleteTarget"
             @deleted="refresh()"

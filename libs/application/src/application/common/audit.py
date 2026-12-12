@@ -7,9 +7,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Final
 
+from domain.constants import SYSTEM_ACTOR_CODE
 from domain.directory.repositories import CatechistRepository
-
-SYSTEM_ACTOR_CODE: Final[str] = "system"
 
 CURRENT_ACTOR_MISSING_MESSAGE: Final[str] = (
     "No authenticated catechist is associated with this request."
@@ -22,6 +21,7 @@ class CurrentActor:
     """Authenticated catechist acting on the current request."""
 
     catechist_id: uuid.UUID
+    code: str
 
 
 class CurrentActorMissingError(Exception):
@@ -37,17 +37,6 @@ class ActorCatechistNotFoundError(Exception):
     def __init__(self, catechist_id: uuid.UUID) -> None:
         super().__init__(ACTOR_NOT_FOUND_MESSAGE.format(catechist_id=catechist_id))
         self.catechist_id = catechist_id
-
-
-async def resolve_actor_code(
-    actor: CurrentActor,
-    catechists: CatechistRepository,
-) -> str:
-    """Return the catechist code recorded in audit columns."""
-    catechist = await catechists.get(actor.catechist_id)
-    if catechist is None:
-        raise ActorCatechistNotFoundError(actor.catechist_id)
-    return catechist.code
 
 
 async def resolve_actor_names(

@@ -150,7 +150,11 @@ watch([open, () => props.activityTypeId], ([isOpen, activityTypeId]) => {
   }
 })
 
-watch(() => state.code, () => {
+watch(() => state.code, (value) => {
+  const normalized = value.toUpperCase()
+  if (normalized !== value) {
+    state.code = normalized
+  }
   serverCodeError.value = undefined
 })
 

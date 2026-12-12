@@ -7,28 +7,16 @@ from typing import ClassVar
 from sqlalchemy import Boolean, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from infrastructure.persistence.base import Base
+from infrastructure.persistence.base import BaseEntity
 from infrastructure.persistence.constants import (
     CODE_MAX_LENGTH,
     COLOR_MAX_LENGTH,
     MASTER_DATA_SCHEMA,
     NAME_MAX_LENGTH,
 )
-from infrastructure.persistence.mixins import (
-    AuditMixin,
-    IsActiveMixin,
-    SoftDeleteMixin,
-    Uuid7PrimaryKeyMixin,
-)
 
 
-class ScheduleActivityType(
-    Uuid7PrimaryKeyMixin,
-    IsActiveMixin,
-    SoftDeleteMixin,
-    AuditMixin,
-    Base,
-):
+class ScheduleActivityType(BaseEntity):
     """Type of activity that can appear on a schedule."""
 
     __tablename__ = "schedule_activity_types"

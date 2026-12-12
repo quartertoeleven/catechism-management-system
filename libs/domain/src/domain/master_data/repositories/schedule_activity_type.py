@@ -30,33 +30,18 @@ class ScheduleActivityTypeRepository(Protocol):
         """Return activity types ordered by code."""
         ...
 
-    async def create(
-        self,
-        *,
-        code: str,
-        name: str,
-        color: str | None,
-        actor_code: str,
-    ) -> ScheduleActivityType:
-        """Insert a new activity type and return it."""
+    async def add(self, entity: ScheduleActivityType) -> None:
+        """Add a newly created activity type to the collection."""
         ...
 
-    async def update(
-        self,
-        activity_type_id: uuid.UUID,
-        *,
-        name: str,
-        color: str | None,
-        actor_code: str,
-    ) -> ScheduleActivityType | None:
-        """Update an activity type; return None when it does not exist."""
+    async def update(self, entity: ScheduleActivityType) -> None:
+        """Persist changes made to an existing activity type."""
         ...
 
-    async def delete(
-        self,
-        activity_type_id: uuid.UUID,
-        *,
-        actor_code: str,
-    ) -> ScheduleActivityType | None:
-        """Mark an activity type as deleted; return None when it is missing."""
+    async def delete(self, entity: ScheduleActivityType) -> None:
+        """Soft-delete an activity type."""
+        ...
+
+    async def restore(self, entity: ScheduleActivityType) -> None:
+        """Clear the soft-delete marker of an activity type."""
         ...

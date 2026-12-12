@@ -5,14 +5,14 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from domain.base_entity import BaseEntity
 from domain.directory.enums import Gender
 
 
-@dataclass(frozen=True, slots=True)
-class Catechist:
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Catechist(BaseEntity):
     """Person who teaches catechism."""
 
-    id: uuid.UUID
     code: str
     saint_name: str | None
     first_name: str

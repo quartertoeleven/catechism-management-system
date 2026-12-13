@@ -52,7 +52,8 @@
     "items": {
       "manageMasterData": "Quản lý dữ liệu gốc",
       "scheduleActivityTypes": "Loại hoạt động",
-      "studyYears": "Năm học"
+      "studyYears": "Năm học",
+      "generalSchedules": "Lịch sinh hoạt"
     }
   },
   "scheduleActivityTypes": {
@@ -209,5 +210,27 @@
       "current": "Không thể khoá năm học đang hiện tại.",
       "error": "Không thể thay đổi trạng thái khoá."
     }
+  },
+  "generalSchedules": {
+    "title": "Lịch sinh hoạt",
+    "noCurrentStudyYear": "Chưa có năm học hiện tại.",
+    "columns": {
+      "month": "Tháng",
+      "date": "Ngày",
+      "time": "Thời gian",
+      "activity": "Hoạt động"
+    },
+    "timeFrom": "Từ {time}",
+    "separator": "-",
+    "monthLabel": "Tháng {month} - {year}",
+    "expandMonth": "Mở rộng tháng",
+    "collapseMonth": "Thu gọn tháng",
+    "weekdays": {
+      "sunday": "Chúa Nhật"
+    },
+    "loading": "Đang tải lịch sinh hoạt.",
+    "empty": "Chưa có hoạt động nào.",
+    "error": "Không thể tải lịch sinh hoạt.",
+    "retry": "Thử lại"
   }
 }

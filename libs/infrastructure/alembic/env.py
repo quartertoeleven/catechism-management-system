@@ -21,7 +21,7 @@ settings = DatabaseSettings()
 
 target_metadata = TARGET_METADATA
 
-MANAGED_SCHEMAS = frozenset({"directory", "master_data", "public"})
+MANAGED_SCHEMAS = frozenset({"directory", "master_data", "study_year", "public"})
 VERSION_TABLE_SCHEMA = "public"
 
 

@@ -9,8 +9,15 @@ from infrastructure.persistence.master_data import (
     schedule_activity_type,
     study_year,
 )
+from infrastructure.persistence.study_year import general_schedule
 
 # Importing a model module registers its tables on Base.metadata.
-_MODEL_MODULES = (catechist, catechist_title, schedule_activity_type, study_year)
+_MODEL_MODULES = (
+    catechist,
+    catechist_title,
+    schedule_activity_type,
+    study_year,
+    general_schedule,
+)
 
 TARGET_METADATA: MetaData = Base.metadata

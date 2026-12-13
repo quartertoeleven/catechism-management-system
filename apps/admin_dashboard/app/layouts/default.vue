@@ -65,6 +65,13 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     }
   }]
 }], [{
+  label: t('navigation.items.generalSchedules'),
+  icon: 'i-lucide-calendar-days',
+  to: '/general-schedules',
+  onSelect: () => {
+    open.value = false
+  }
+}], [{
   label: t('navigation.groups.admin'),
   type: 'label'
 }, {
@@ -97,8 +104,8 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
   target: '_blank'
 }]])
 
-const mainLinks = computed(() => [links.value[1]!, links.value[0]!])
-const footerLinks = computed(() => links.value[2]!)
+const mainLinks = computed(() => [links.value[1]!, links.value[2]!, links.value[0]!])
+const footerLinks = computed(() => links.value[3]!)
 
 const groups = computed(() => [{
   id: 'links',

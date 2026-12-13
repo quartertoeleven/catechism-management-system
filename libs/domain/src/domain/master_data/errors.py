@@ -67,7 +67,7 @@ class StudyYearCodeAlreadyExistsError(Exception):
 class StudyYearNotFoundError(Exception):
     """Raised when the requested study year does not exist."""
 
-    def __init__(self, study_year_id: uuid.UUID) -> None:
+    def __init__(self, study_year_id: uuid.UUID | str) -> None:
         super().__init__(
             STUDY_YEAR_NOT_FOUND_MESSAGE.format(study_year_id=study_year_id)
         )

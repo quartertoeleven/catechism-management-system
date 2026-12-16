@@ -1,0 +1,1 @@
+"""General schedule update command."""

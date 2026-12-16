@@ -1,5 +1,7 @@
-const SCHEDULE_TIME_ZONE = 'Asia/Ho_Chi_Minh'
+export const SCHEDULE_TIME_ZONE = 'Asia/Ho_Chi_Minh'
 const LOCALE = 'vi-VN'
+
+export const GENERAL_SCHEDULE_NAME_MAX_LENGTH = 100
 
 const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
   day: '2-digit',

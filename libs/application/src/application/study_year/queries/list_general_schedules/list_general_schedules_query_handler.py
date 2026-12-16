@@ -1,6 +1,7 @@
 """Handler for the list general schedules query."""
 
 from cqrs import RequestHandler
+from domain.directory.repositories import CatechistRepository
 from domain.master_data import (
     ScheduleActivityTypeRepository,
     StudyYearNotFoundError,
@@ -8,6 +9,7 @@ from domain.master_data import (
 )
 from domain.study_year.repositories import GeneralScheduleRepository
 
+from application.common.audit import resolve_actor_names
 from application.master_data.study_year_views import StudyYearView
 from application.study_year.general_schedule_views import GeneralScheduleView
 from application.study_year.queries.list_general_schedules.list_general_schedules_query import (
@@ -26,10 +28,12 @@ class ListGeneralSchedulesQueryHandler(
         study_years: StudyYearRepository,
         general_schedules: GeneralScheduleRepository,
         activity_types: ScheduleActivityTypeRepository,
+        catechists: CatechistRepository,
     ) -> None:
         self._study_years = study_years
         self._general_schedules = general_schedules
         self._activity_types = activity_types
+        self._catechists = catechists
 
     async def handle(
         self,
@@ -45,6 +49,14 @@ class ListGeneralSchedulesQueryHandler(
         activity_types_by_id = {
             activity_type.id: activity_type for activity_type in activity_types
         }
+        names = await resolve_actor_names(
+            self._catechists,
+            (
+                code
+                for schedule in schedules
+                for code in (schedule.created_by, schedule.updated_by)
+            ),
+        )
 
         return ListGeneralSchedulesResult(
             study_year=StudyYearView.from_entity(study_year),
@@ -52,7 +64,15 @@ class ListGeneralSchedulesQueryHandler(
                 GeneralScheduleView.from_entity(
                     schedule,
                     activity_types_by_id[schedule.schedule_activity_type_id],
+                    created_by_name=_name_for(names, schedule.created_by),
+                    updated_by_name=_name_for(names, schedule.updated_by),
                 )
                 for schedule in schedules
             ],
         )
+
+
+def _name_for(names: dict[str, str], code: str | None) -> str | None:
+    if code is None:
+        return None
+    return names.get(code)

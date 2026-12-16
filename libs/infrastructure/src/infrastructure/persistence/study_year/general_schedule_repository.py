@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 
+from domain.study_year.errors import GeneralScheduleNotFoundError
 from domain.study_year.general_schedule import GeneralSchedule as GeneralScheduleEntity
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,6 +42,55 @@ class SqlAlchemyGeneralScheduleRepository:
         )
         rows = await self._session.scalars(statement)
         return [_to_entity(row) for row in rows]
+
+    async def add(self, entity: GeneralScheduleEntity) -> None:
+        """Add a newly created schedule to the collection."""
+        row = GeneralSchedule(
+            id=entity.id,
+            study_year_id=entity.study_year_id,
+            schedule_activity_type_id=entity.schedule_activity_type_id,
+            name=entity.name,
+            start_at=entity.start_at,
+            end_at=entity.end_at,
+            detail=entity.detail,
+            is_attendance_check=entity.is_attendance_check,
+            is_active=entity.is_active,
+            is_deleted=entity.is_deleted,
+            created_at=entity.created_at,
+            updated_at=entity.updated_at,
+            created_by=entity.created_by,
+            updated_by=entity.updated_by,
+        )
+
+        async with self._session.begin_nested():
+            self._session.add(row)
+            await self._session.flush()
+
+    async def get(self, schedule_id: uuid.UUID) -> GeneralScheduleEntity | None:
+        """Return the schedule with the given id, if any."""
+        row = await self._session.get(GeneralSchedule, schedule_id)
+        if row is None or row.is_deleted:
+            return None
+        return _to_entity(row)
+
+    async def update(self, entity: GeneralScheduleEntity) -> None:
+        """Persist changes made to an existing schedule."""
+        row = await self._load(entity.id)
+        row.schedule_activity_type_id = entity.schedule_activity_type_id
+        row.name = entity.name
+        row.start_at = entity.start_at
+        row.end_at = entity.end_at
+        row.detail = entity.detail
+        row.is_attendance_check = entity.is_attendance_check
+        row.updated_at = entity.updated_at
+        row.updated_by = entity.updated_by
+        await self._session.flush()
+
+    async def _load(self, schedule_id: uuid.UUID) -> GeneralSchedule:
+        row = await self._session.get(GeneralSchedule, schedule_id)
+        if row is None or row.is_deleted:
+            raise GeneralScheduleNotFoundError(schedule_id)
+        return row
 
 
 def _to_entity(row: GeneralSchedule) -> GeneralScheduleEntity:

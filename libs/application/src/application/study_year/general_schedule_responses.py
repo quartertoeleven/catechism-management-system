@@ -25,6 +25,12 @@ class GeneralScheduleResponse(BaseModel):
     end_at: datetime | None
     detail: str | None
     is_attendance_check: bool
+    created_at: datetime
+    updated_at: datetime
+    created_by: str | None = None
+    updated_by: str | None = None
+    created_by_name: str | None = None
+    updated_by_name: str | None = None
 
     @classmethod
     def from_view(cls, view: GeneralScheduleView) -> Self:
@@ -40,6 +46,12 @@ class GeneralScheduleResponse(BaseModel):
             end_at=view.end_at,
             detail=view.detail,
             is_attendance_check=view.is_attendance_check,
+            created_at=view.created_at,
+            updated_at=view.updated_at,
+            created_by=view.created_by,
+            updated_by=view.updated_by,
+            created_by_name=view.created_by_name,
+            updated_by_name=view.updated_by_name,
         )
 
 

@@ -160,7 +160,7 @@ onMounted(async () => {
       :ui="{ footer: 'lg:border-t lg:border-default' }"
     >
       <template #header="{ collapsed }">
-        <TeamsMenu :collapsed="collapsed" />
+        <StudyYearPicker :collapsed="collapsed" />
       </template>
 
       <template #default="{ collapsed }">

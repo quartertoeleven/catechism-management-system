@@ -17,3 +17,15 @@ class GeneralScheduleRepository(Protocol):
     ) -> list[GeneralSchedule]:
         """Return schedules for a study year ordered by start time."""
         ...
+
+    async def add(self, entity: GeneralSchedule) -> None:
+        """Add a newly created general schedule."""
+        ...
+
+    async def get(self, schedule_id: uuid.UUID) -> GeneralSchedule | None:
+        """Return the schedule with the given id, if any."""
+        ...
+
+    async def update(self, entity: GeneralSchedule) -> None:
+        """Persist changes made to an existing general schedule."""
+        ...

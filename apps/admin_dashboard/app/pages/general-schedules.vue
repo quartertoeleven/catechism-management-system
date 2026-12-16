@@ -7,7 +7,6 @@ import {
 } from '@tanstack/table-core'
 import {
   listGeneralSchedules,
-  listStudyYears,
   type GeneralScheduleResponse,
   type StudyYearResponse
 } from '~/generated-client'
@@ -21,6 +20,7 @@ import {
 } from '~/utils/general-schedule'
 
 const SUNDAY_INDEX = 0
+const MONTH_KEY_LENGTH = 7
 
 interface GeneralSchedulePageData {
   studyYear: StudyYearResponse | null
@@ -40,6 +40,7 @@ interface GeneralScheduleActivity {
   activityTypeName: string
   name: string
   color: string | undefined
+  source: GeneralScheduleResponse
 }
 
 interface GeneralScheduleRow {
@@ -52,6 +53,10 @@ interface GeneralScheduleRow {
 }
 
 const { t } = useI18n()
+const { selectedCode, isInitialized } = useSelectedStudyYear()
+
+const UButton = resolveComponent('UButton')
+const UTooltip = resolveComponent('UTooltip')
 
 const currentMonthKey = scheduleDateKey(new Date().toISOString()).slice(0, 7)
 
@@ -59,27 +64,78 @@ const expanded = ref<ExpandedState>({
   [`monthKey:${currentMonthKey}`]: true
 })
 
-const { data, status, error, refresh } = useAsyncData<GeneralSchedulePageData>(
-  'general-schedules',
-  async () => {
-    const studyYears = await listStudyYears({})
-    const currentStudyYear = studyYears.items.find(year => year.is_current)
-    if (!currentStudyYear) {
-      return { studyYear: null, items: [] }
-    }
+const formOpen = ref(false)
+const selectedSchedule = ref<GeneralScheduleResponse | null>(null)
 
+function openCreate(): void {
+  selectedSchedule.value = null
+  formOpen.value = true
+}
+
+function openEdit(schedule: GeneralScheduleResponse): void {
+  selectedSchedule.value = schedule
+  formOpen.value = true
+}
+
+function expandMonthOf(startAt: string): void {
+  const monthKey = scheduleDateKey(startAt).slice(0, MONTH_KEY_LENGTH)
+  const current = expanded.value
+  expanded.value = {
+    ...(typeof current === 'object' && current !== null ? current : {}),
+    [`monthKey:${monthKey}`]: true
+  }
+}
+
+function onScheduleSaved(startAt: string): void {
+  expandMonthOf(startAt)
+  void load()
+}
+
+const data = ref<GeneralSchedulePageData>({ studyYear: null, items: [] })
+const status = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
+const error = ref<Error | null>(null)
+
+let loadRequestId = 0
+
+async function load(): Promise<void> {
+  const requestId = ++loadRequestId
+
+  if (!isInitialized.value || !selectedCode.value) {
+    data.value = { studyYear: null, items: [] }
+    status.value = 'idle'
+    error.value = null
+    return
+  }
+
+  status.value = 'pending'
+  error.value = null
+
+  try {
     const result = await listGeneralSchedules({
-      path: { study_year_code: currentStudyYear.code }
+      path: { study_year_code: selectedCode.value }
     })
-    return {
+    if (requestId !== loadRequestId) {
+      return
+    }
+    data.value = {
       studyYear: result.study_year,
       items: result.items
     }
-  },
-  {
-    default: () => ({ studyYear: null, items: [] })
+    status.value = 'success'
+  } catch (err) {
+    if (requestId !== loadRequestId) {
+      return
+    }
+    error.value = err instanceof Error ? err : new Error(String(err))
+    status.value = 'error'
   }
-)
+}
+
+watch([isInitialized, selectedCode], () => {
+  void load()
+}, { immediate: true })
+
+const isAwaitingSelection = computed(() => !isInitialized.value)
 
 const rows = computed<GeneralScheduleRow[]>(() => {
   const groups = new Map<string, GeneralScheduleRow>()
@@ -96,7 +152,8 @@ const rows = computed<GeneralScheduleRow[]>(() => {
       },
       activityTypeName: item.schedule_activity_type_name,
       name: item.name,
-      color: scheduleColorValue(item.schedule_activity_type_color)
+      color: scheduleColorValue(item.schedule_activity_type_color),
+      source: item
     }
 
     const group = groups.get(dateKey)
@@ -106,7 +163,7 @@ const rows = computed<GeneralScheduleRow[]>(() => {
       const [year, month] = dateKey.split('-')
       groups.set(dateKey, {
         id: dateKey,
-        monthKey: dateKey.slice(0, 7),
+        monthKey: dateKey.slice(0, MONTH_KEY_LENGTH),
         monthLabel: t('generalSchedules.monthLabel', {
           month: Number(month),
           year
@@ -152,6 +209,40 @@ function renderActivityTime(activity: GeneralScheduleActivity) {
       h('span', endTime),
       h('span', { class: 'text-xs' }, endDate)
     ])
+  ])
+}
+
+function withTooltip(
+  text: string,
+  button: ReturnType<typeof h>
+): ReturnType<typeof h> {
+  return h(UTooltip, { text }, { default: () => button })
+}
+
+function renderActivityActions(activity: GeneralScheduleActivity) {
+  return h('div', { class: 'flex h-5 items-center justify-end gap-1' }, [
+    withTooltip(
+      t('generalSchedules.actions.edit'),
+      h(UButton, {
+        'icon': 'i-lucide-pencil',
+        'color': 'neutral',
+        'variant': 'ghost',
+        'size': 'xs',
+        'aria-label': t('generalSchedules.actions.edit'),
+        'onClick': () => openEdit(activity.source)
+      })
+    ),
+    withTooltip(
+      t('generalSchedules.actions.deleteComingSoon'),
+      h(UButton, {
+        'icon': 'i-lucide-trash',
+        'color': 'error',
+        'variant': 'ghost',
+        'size': 'xs',
+        'aria-label': t('generalSchedules.actions.delete'),
+        'disabled': true
+      })
+    )
   ])
 }
 
@@ -222,6 +313,23 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
             ]
           ))
         )
+  },
+  {
+    id: 'actions',
+    header: '',
+    meta: {
+      class: {
+        th: 'w-24',
+        td: 'w-24'
+      }
+    },
+    cell: ({ row }) => row.getIsGrouped()
+      ? null
+      : h(
+          'div',
+          { class: 'space-y-0.5' },
+          row.original.activities.map(renderActivityActions)
+        )
   }
 ]
 </script>
@@ -235,13 +343,19 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
         </template>
 
         <template #right>
-          <UBadge
+          <UButton
             v-if="data?.studyYear"
-            color="neutral"
-            variant="subtle"
-          >
-            {{ data.studyYear.code }} - {{ data.studyYear.name }}
-          </UBadge>
+            :label="t('generalSchedules.add')"
+            icon="i-lucide-plus"
+            @click="openCreate"
+          />
+          <GeneralScheduleFormDialog
+            v-if="data?.studyYear"
+            v-model:open="formOpen"
+            :study-year-code="data.studyYear.code"
+            :schedule="selectedSchedule"
+            @saved="onScheduleSaved"
+          />
         </template>
       </UDashboardNavbar>
     </template>
@@ -260,26 +374,26 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
             color="error"
             variant="outline"
             :label="t('generalSchedules.retry')"
-            @click="refresh()"
+            @click="load()"
           />
         </template>
       </UAlert>
 
       <UAlert
-        v-else-if="status === 'success' && !data?.studyYear"
+        v-else-if="!isAwaitingSelection && status === 'success' && !data?.studyYear"
         color="warning"
         variant="subtle"
         :title="t('generalSchedules.noCurrentStudyYear')"
       />
 
       <div
-        v-if="status === 'pending'"
+        v-if="isAwaitingSelection || status === 'pending'"
         class="space-y-2"
         :aria-label="t('generalSchedules.loading')"
       >
-        <div class="grid grid-cols-4 gap-4 px-3 py-2">
+        <div class="grid grid-cols-5 gap-4 px-3 py-2">
           <USkeleton
-            v-for="column in 4"
+            v-for="column in 5"
             :key="`header-${column}`"
             class="h-4 w-full"
           />
@@ -287,10 +401,10 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
         <div
           v-for="row in 10"
           :key="`row-${row}`"
-          class="grid grid-cols-4 gap-4 border-t border-default px-3 py-2"
+          class="grid grid-cols-5 gap-4 border-t border-default px-3 py-2"
         >
           <USkeleton
-            v-for="column in 4"
+            v-for="column in 5"
             :key="`cell-${row}-${column}`"
             class="h-7 w-full"
           />

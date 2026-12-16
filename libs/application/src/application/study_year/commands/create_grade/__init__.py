@@ -1,0 +1,1 @@
+"""Command creating a grade."""

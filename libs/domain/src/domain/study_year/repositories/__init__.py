@@ -1,5 +1,6 @@
 """Study year repository ports."""
 
 from domain.study_year.repositories.general_schedule import GeneralScheduleRepository
+from domain.study_year.repositories.grade import GradeRepository
 
-__all__ = ["GeneralScheduleRepository"]
+__all__ = ["GeneralScheduleRepository", "GradeRepository"]

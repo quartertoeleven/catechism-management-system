@@ -1,0 +1,31 @@
+"""Grade repository port."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Protocol
+
+from domain.study_year.grade import Grade
+
+
+class GradeRepository(Protocol):
+    """Read and write grades."""
+
+    async def list_by_study_year(
+        self,
+        study_year_id: uuid.UUID,
+    ) -> list[Grade]:
+        """Return grades for a study year ordered by code."""
+        ...
+
+    async def add(self, entity: Grade) -> None:
+        """Add a newly created grade."""
+        ...
+
+    async def get(self, grade_id: uuid.UUID) -> Grade | None:
+        """Return the grade with the given id, if any."""
+        ...
+
+    async def update(self, entity: Grade) -> None:
+        """Persist changes made to an existing grade."""
+        ...

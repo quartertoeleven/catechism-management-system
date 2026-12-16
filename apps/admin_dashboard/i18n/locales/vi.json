@@ -53,7 +53,54 @@
       "manageMasterData": "Quản lý dữ liệu gốc",
       "scheduleActivityTypes": "Loại hoạt động",
       "studyYears": "Năm học",
+      "grades": "Khối & Lớp",
       "generalSchedules": "Lịch sinh hoạt"
+    }
+  },
+  "grades": {
+    "title": "Khối & Lớp",
+    "add": "Thêm mới",
+    "loading": "Đang tải danh sách khối.",
+    "empty": "Chưa có khối nào.",
+    "error": "Không thể tải danh sách khối.",
+    "retry": "Thử lại",
+    "noCurrentStudyYear": "Chưa có năm học hiện tại.",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên"
+    },
+    "form": {
+      "title": "Thêm khối",
+      "description": "Tạo một khối mới cho năm học hiện tại.",
+      "code": "Mã khối",
+      "codePlaceholder": "VD: 1A",
+      "name": "Tên khối",
+      "namePlaceholder": "VD: Khối 1 - Lớp A",
+      "leader": "Trưởng khối",
+      "viceLeader": "Phó khối",
+      "secretary": "Thư ký",
+      "treasurer": "Thủ quỹ",
+      "catechistPlaceholder": "Chọn giáo lý viên",
+      "none": "Không chọn",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "successTitle": "Đã thêm khối",
+      "success": "Đã thêm khối \"{name}\".",
+      "error": "Không thể thêm khối.",
+      "notFound": "Năm học hoặc giáo lý viên không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể thêm khối.",
+      "codeTooLong": "Mã khối vượt quá độ dài cho phép.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "catechistsError": "Không thể tải danh sách giáo lý viên.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã khối.",
+        "codeMax": "Mã khối không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên khối.",
+        "nameMax": "Tên khối không được vượt quá {max} ký tự.",
+        "leaderRequired": "Vui lòng chọn trưởng khối.",
+        "viceLeaderRequired": "Vui lòng chọn phó khối."
+      }
     }
   },
   "scheduleActivityTypes": {

@@ -16,9 +16,24 @@ class CatechistRepository(Protocol):
         """Return the catechist with the given id, if any."""
         ...
 
+    async def get_many_by_ids(
+        self,
+        catechist_ids: Collection[uuid.UUID],
+    ) -> list[Catechist]:
+        """Return catechists matching the given ids."""
+        ...
+
     async def get_many_by_codes(
         self,
         codes: Collection[str],
     ) -> list[Catechist]:
         """Return catechists matching the given codes."""
+        ...
+
+    async def list(
+        self,
+        *,
+        include_inactive: bool = False,
+    ) -> list[Catechist]:
+        """Return catechists ordered by name."""
         ...

@@ -65,6 +65,13 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     }
   }]
 }], [{
+  label: t('navigation.items.grades'),
+  icon: 'i-lucide-layers',
+  to: '/grades',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
   label: t('navigation.items.generalSchedules'),
   icon: 'i-lucide-calendar-days',
   to: '/general-schedules',

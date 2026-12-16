@@ -16,7 +16,9 @@ from fastapi.responses import JSONResponse
 from admin_dashboard_api.container import create_container
 from admin_dashboard_api.controllers import (
     auth_router,
+    catechist_router,
     general_schedule_router,
+    grade_router,
     health_router,
     master_data_router,
 )
@@ -60,7 +62,9 @@ def create_app() -> FastAPI:
     api_router = APIRouter(prefix=API_PREFIX)
     api_router.include_router(health_router)
     api_router.include_router(auth_router)
+    api_router.include_router(catechist_router)
     api_router.include_router(general_schedule_router)
+    api_router.include_router(grade_router)
     api_router.include_router(master_data_router)
     app.include_router(api_router)
     return app

@@ -26,6 +26,22 @@ class SqlAlchemyCatechistRepository:
             return None
         return _to_entity(row)
 
+    async def get_many_by_ids(
+        self,
+        catechist_ids: Collection[uuid.UUID],
+    ) -> list[CatechistEntity]:
+        """Return catechists matching the given ids."""
+        if not catechist_ids:
+            return []
+
+        rows = await self._session.scalars(
+            select(Catechist).where(
+                Catechist.id.in_(catechist_ids),
+                Catechist.is_deleted.is_(False),
+            )
+        )
+        return [_to_entity(row) for row in rows]
+
     async def get_many_by_codes(
         self,
         codes: Collection[str],
@@ -40,6 +56,24 @@ class SqlAlchemyCatechistRepository:
                 Catechist.is_deleted.is_(False),
             )
         )
+        return [_to_entity(row) for row in rows]
+
+    async def list(
+        self,
+        *,
+        include_inactive: bool = False,
+    ) -> list[CatechistEntity]:
+        """Return catechists ordered by last, middle and first name."""
+        statement = select(Catechist).where(Catechist.is_deleted.is_(False))
+        if not include_inactive:
+            statement = statement.where(Catechist.is_active.is_(True))
+        statement = statement.order_by(
+            Catechist.last_name,
+            Catechist.middle_name,
+            Catechist.first_name,
+            Catechist.code,
+        )
+        rows = await self._session.scalars(statement)
         return [_to_entity(row) for row in rows]
 
 

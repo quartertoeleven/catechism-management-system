@@ -13,3 +13,8 @@ export function gradeCodeSuffixMaxLength(studyYearCode: string): number {
     GRADE_CODE_MAX_LENGTH - studyYearCode.length - GRADE_CODE_SEPARATOR.length
   )
 }
+
+export function gradeCodeSuffix(fullCode: string, studyYearCode: string): string {
+  const prefix = `${studyYearCode}${GRADE_CODE_SEPARATOR}`
+  return fullCode.startsWith(prefix) ? fullCode.slice(prefix.length) : fullCode
+}

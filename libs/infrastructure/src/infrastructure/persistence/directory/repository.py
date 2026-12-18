@@ -7,7 +7,7 @@ from collections.abc import Collection
 
 from domain.directory.catechist import Catechist as CatechistEntity
 from domain.directory.enums import Gender
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from infrastructure.persistence.directory.catechist import Catechist
@@ -62,11 +62,33 @@ class SqlAlchemyCatechistRepository:
         self,
         *,
         include_inactive: bool = False,
+        query: str | None = None,
+        ids: Collection[uuid.UUID] | None = None,
     ) -> list[CatechistEntity]:
-        """Return catechists ordered by last, middle and first name."""
+        """Return filtered catechists ordered by last, middle and first name."""
         statement = select(Catechist).where(Catechist.is_deleted.is_(False))
         if not include_inactive:
             statement = statement.where(Catechist.is_active.is_(True))
+        if ids is not None:
+            if not ids:
+                return []
+            statement = statement.where(Catechist.id.in_(ids))
+        if query is not None:
+            term = query.strip()
+            if term:
+                pattern = f"%{_escape_like(term)}%"
+                full_name = func.concat_ws(
+                    " ",
+                    Catechist.last_name,
+                    Catechist.middle_name,
+                    Catechist.first_name,
+                )
+                statement = statement.where(
+                    or_(
+                        Catechist.code.ilike(pattern, escape="\\"),
+                        full_name.ilike(pattern, escape="\\"),
+                    )
+                )
         statement = statement.order_by(
             Catechist.last_name,
             Catechist.middle_name,
@@ -75,6 +97,10 @@ class SqlAlchemyCatechistRepository:
         )
         rows = await self._session.scalars(statement)
         return [_to_entity(row) for row in rows]
+
+
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _to_entity(row: Catechist) -> CatechistEntity:

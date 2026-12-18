@@ -29,3 +29,7 @@ class GradeRepository(Protocol):
     async def update(self, entity: Grade) -> None:
         """Persist changes made to an existing grade."""
         ...
+
+    async def delete(self, entity: Grade) -> None:
+        """Soft-delete an existing grade."""
+        ...

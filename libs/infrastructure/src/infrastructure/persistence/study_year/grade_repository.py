@@ -84,6 +84,14 @@ class SqlAlchemyGradeRepository:
         row.updated_by = entity.updated_by
         await self._session.flush()
 
+    async def delete(self, entity: GradeEntity) -> None:
+        """Soft-delete an existing grade."""
+        row = await self._load(entity.id)
+        row.is_deleted = entity.is_deleted
+        row.updated_at = entity.updated_at
+        row.updated_by = entity.updated_by
+        await self._session.flush()
+
     async def _load(self, grade_id: uuid.UUID) -> Grade:
         row = await self._session.get(Grade, grade_id)
         if row is None or row.is_deleted:

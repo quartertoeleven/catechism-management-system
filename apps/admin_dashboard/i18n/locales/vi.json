@@ -42,6 +42,14 @@
       "suggested": "Màu gợi ý",
       "refreshSuggested": "Gợi ý màu khác",
       "selectColor": "Chọn màu {color}"
+    },
+    "catechistPicker": {
+      "placeholder": "Chọn giáo lý viên",
+      "searchPlaceholder": "Tìm giáo lý viên...",
+      "searching": "Đang tìm kiếm",
+      "loadError": "Không thể tải danh sách giáo lý viên.",
+      "minChars": "Nhập ít nhất {count} ký tự để tìm kiếm.",
+      "noResults": "Không tìm thấy giáo lý viên."
     }
   },
   "navigation": {
@@ -59,7 +67,8 @@
   },
   "grades": {
     "title": "Khối & Lớp",
-    "add": "Thêm mới",
+    "listTitle": "Danh sách khối",
+    "add": "Thêm khối mới",
     "loading": "Đang tải danh sách khối.",
     "empty": "Chưa có khối nào.",
     "error": "Không thể tải danh sách khối.",
@@ -69,9 +78,19 @@
       "code": "Mã",
       "name": "Tên"
     },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "unitsPanel": {
+      "title": "Danh sách lớp trong khối {name}",
+      "empty": "Vui lòng chọn khối để xem danh sách lớp."
+    },
     "form": {
       "title": "Thêm khối",
       "description": "Tạo một khối mới cho năm học hiện tại.",
+      "editTitle": "Sửa khối",
+      "editDescription": "Cập nhật thông tin khối.",
       "code": "Mã khối",
       "codePlaceholder": "VD: 1A",
       "name": "Tên khối",
@@ -84,11 +103,17 @@
       "none": "Không chọn",
       "cancel": "Huỷ",
       "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
       "successTitle": "Đã thêm khối",
       "success": "Đã thêm khối \"{name}\".",
       "error": "Không thể thêm khối.",
+      "updateSuccessTitle": "Đã cập nhật khối",
+      "updateSuccess": "Đã cập nhật khối \"{name}\".",
+      "updateError": "Không thể cập nhật khối.",
       "notFound": "Năm học hoặc giáo lý viên không còn tồn tại.",
+      "updateNotFound": "Khối, năm học hoặc giáo lý viên không còn tồn tại.",
       "readonly": "Năm học đã bị khoá, không thể thêm khối.",
+      "updateReadonly": "Năm học đã bị khoá, không thể cập nhật khối.",
       "codeTooLong": "Mã khối vượt quá độ dài cho phép.",
       "duplicateCode": "Mã này đã được sử dụng.",
       "catechistsError": "Không thể tải danh sách giáo lý viên.",
@@ -101,6 +126,17 @@
         "leaderRequired": "Vui lòng chọn trưởng khối.",
         "viceLeaderRequired": "Vui lòng chọn phó khối."
       }
+    },
+    "deleteDialog": {
+      "title": "Xoá khối",
+      "description": "Bạn có chắc muốn xoá khối này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá khối",
+      "success": "Đã xoá khối \"{name}\".",
+      "error": "Không thể xoá khối.",
+      "notFound": "Khối không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể xoá khối."
     }
   },
   "scheduleActivityTypes": {

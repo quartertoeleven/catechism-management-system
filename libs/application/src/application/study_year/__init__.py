@@ -20,6 +20,12 @@ from application.study_year.commands.create_grade.create_grade_command_handler i
 from application.study_year.commands.create_grade.create_grade_request import (
     CreateGradeRequest,
 )
+from application.study_year.commands.delete_grade.delete_grade_command import (
+    DeleteGradeCommand,
+)
+from application.study_year.commands.delete_grade.delete_grade_command_handler import (
+    DeleteGradeCommandHandler,
+)
 from application.study_year.commands.update_general_schedule.update_general_schedule_command import (
     UpdateGeneralScheduleCommand,
     UpdateGeneralScheduleResult,
@@ -29,6 +35,16 @@ from application.study_year.commands.update_general_schedule.update_general_sche
 )
 from application.study_year.commands.update_general_schedule.update_general_schedule_request import (
     UpdateGeneralScheduleRequest,
+)
+from application.study_year.commands.update_grade.update_grade_command import (
+    UpdateGradeCommand,
+    UpdateGradeResult,
+)
+from application.study_year.commands.update_grade.update_grade_command_handler import (
+    UpdateGradeCommandHandler,
+)
+from application.study_year.commands.update_grade.update_grade_request import (
+    UpdateGradeRequest,
 )
 from application.study_year.general_schedule_views import GeneralScheduleView
 from application.study_year.grade_views import GradeView
@@ -63,6 +79,8 @@ __all__ = [
     "CreateGradeCommandHandler",
     "CreateGradeRequest",
     "CreateGradeResult",
+    "DeleteGradeCommand",
+    "DeleteGradeCommandHandler",
     "GeneralScheduleView",
     "GetGeneralScheduleQuery",
     "GetGeneralScheduleQueryHandler",
@@ -78,4 +96,8 @@ __all__ = [
     "UpdateGeneralScheduleCommandHandler",
     "UpdateGeneralScheduleRequest",
     "UpdateGeneralScheduleResult",
+    "UpdateGradeCommand",
+    "UpdateGradeCommandHandler",
+    "UpdateGradeRequest",
+    "UpdateGradeResult",
 ]

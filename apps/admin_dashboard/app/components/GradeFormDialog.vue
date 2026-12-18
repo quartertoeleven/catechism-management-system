@@ -3,17 +3,19 @@ import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import {
   createGrade,
-  listCatechists,
-  type CatechistResponse
+  updateGrade,
+  type GradeResponse
 } from '~/generated-client'
 import {
   GRADE_CODE_PATTERN,
   GRADE_NAME_MAX_LENGTH,
+  gradeCodeSuffix,
   gradeCodeSuffixMaxLength
 } from '~/utils/grade'
 
 const props = defineProps<{
   studyYearCode: string
+  grade: GradeResponse | null
 }>()
 
 const emit = defineEmits<{
@@ -28,41 +30,48 @@ const toast = useToast()
 const CONFLICT_STATUS = 409
 const NOT_FOUND_STATUS = 404
 const UNPROCESSABLE_STATUS = 422
-const NO_CATECHIST_VALUE = '__none__'
 
 const formRef = ref<{ submit: () => Promise<void> }>()
 const submitting = ref(false)
-const loadingCatechists = ref(false)
-const catechistsError = ref(false)
-const catechists = ref<CatechistResponse[]>([])
 const serverCodeError = ref<string>()
+
+const isEdit = computed(() => props.grade !== null)
 
 const state = reactive({
   code: '',
   name: '',
-  leaderCatechistId: '',
-  viceLeaderCatechistId: '',
-  secretaryCatechistId: '',
-  treasurerCatechistId: ''
+  leaderCatechistId: null as string | null,
+  viceLeaderCatechistId: null as string | null,
+  secretaryCatechistId: null as string | null,
+  treasurerCatechistId: null as string | null
 })
 
 const suffixMaxLength = computed(() => gradeCodeSuffixMaxLength(props.studyYearCode))
 
+function requiredCatechistField(message: string) {
+  return z.string()
+    .nullable()
+    .refine(value => value !== null && value.length > 0, { message })
+    .transform(value => value ?? '')
+}
+
 const schema = computed(() => z.object({
-  code: z.string()
-    .trim()
-    .min(1, t('grades.form.validation.codeRequired'))
-    .max(
-      suffixMaxLength.value,
-      t('grades.form.validation.codeMax', {
-        max: suffixMaxLength.value
-      })
-    )
-    .regex(
-      GRADE_CODE_PATTERN,
-      t('grades.form.validation.codeInvalid')
-    )
-    .transform(value => value.toUpperCase()),
+  code: isEdit.value
+    ? z.string()
+    : z.string()
+        .trim()
+        .min(1, t('grades.form.validation.codeRequired'))
+        .max(
+          suffixMaxLength.value,
+          t('grades.form.validation.codeMax', {
+            max: suffixMaxLength.value
+          })
+        )
+        .regex(
+          GRADE_CODE_PATTERN,
+          t('grades.form.validation.codeInvalid')
+        )
+        .transform(value => value.toUpperCase()),
   name: z.string()
     .trim()
     .min(1, t('grades.form.validation.nameRequired'))
@@ -72,58 +81,82 @@ const schema = computed(() => z.object({
         max: GRADE_NAME_MAX_LENGTH
       })
     ),
-  leaderCatechistId: z.string()
-    .min(1, t('grades.form.validation.leaderRequired')),
-  viceLeaderCatechistId: z.string()
-    .min(1, t('grades.form.validation.viceLeaderRequired')),
-  secretaryCatechistId: z.string(),
-  treasurerCatechistId: z.string()
+  leaderCatechistId: requiredCatechistField(
+    t('grades.form.validation.leaderRequired')
+  ),
+  viceLeaderCatechistId: requiredCatechistField(
+    t('grades.form.validation.viceLeaderRequired')
+  ),
+  secretaryCatechistId: z.string().nullable(),
+  treasurerCatechistId: z.string().nullable()
 }))
 
 type Schema = z.output<typeof schema.value>
 
-const catechistItems = computed(() => catechists.value.map(catechist => ({
-  label: `${catechist.code} - ${catechist.full_name}`,
-  value: catechist.id
-})))
+function selectedCatechistSeed(
+  id: string | null | undefined,
+  fullName: string | null | undefined
+): { id: string, full_name: string | null } | null {
+  if (!id) {
+    return null
+  }
+  return {
+    id,
+    full_name: fullName ?? null
+  }
+}
 
-const optionalCatechistItems = computed(() => [
-  {
-    label: t('grades.form.none'),
-    value: NO_CATECHIST_VALUE
-  },
-  ...catechistItems.value
-])
+const selectedLeaderCatechist = computed(() => selectedCatechistSeed(
+  props.grade?.leader_catechist_id,
+  props.grade?.leader_catechist_name
+))
 
-const isLoading = computed(() => loadingCatechists.value)
+const selectedViceLeaderCatechist = computed(() => selectedCatechistSeed(
+  props.grade?.vice_leader_catechist_id,
+  props.grade?.vice_leader_catechist_name
+))
 
-const canSubmit = computed(() => !submitting.value
-  && !loadingCatechists.value
-  && !catechistsError.value)
+const selectedSecretaryCatechist = computed(() => selectedCatechistSeed(
+  props.grade?.secretary_catechist_id,
+  props.grade?.secretary_catechist_name
+))
+
+const selectedTreasurerCatechist = computed(() => selectedCatechistSeed(
+  props.grade?.treasurer_catechist_id,
+  props.grade?.treasurer_catechist_name
+))
+
+const canSubmit = computed(() => !submitting.value)
+
+const title = computed(() => isEdit.value
+  ? t('grades.form.editTitle')
+  : t('grades.form.title'))
+
+const description = computed(() => isEdit.value
+  ? t('grades.form.editDescription')
+  : t('grades.form.description'))
+
+const submitLabel = computed(() => isEdit.value
+  ? t('grades.form.save')
+  : t('grades.form.submit'))
 
 function resetForm(): void {
   state.code = ''
   state.name = ''
-  state.leaderCatechistId = ''
-  state.viceLeaderCatechistId = ''
-  state.secretaryCatechistId = ''
-  state.treasurerCatechistId = ''
+  state.leaderCatechistId = null
+  state.viceLeaderCatechistId = null
+  state.secretaryCatechistId = null
+  state.treasurerCatechistId = null
   serverCodeError.value = undefined
 }
 
-async function loadCatechists(): Promise<void> {
-  loadingCatechists.value = true
-  catechistsError.value = false
-
-  try {
-    const result = await listCatechists({})
-    catechists.value = result.items
-  } catch {
-    catechists.value = []
-    catechistsError.value = true
-  } finally {
-    loadingCatechists.value = false
-  }
+function fillForm(value: GradeResponse): void {
+  state.code = gradeCodeSuffix(value.code, props.studyYearCode)
+  state.name = value.name
+  state.leaderCatechistId = value.leader_catechist_id
+  state.viceLeaderCatechistId = value.vice_leader_catechist_id
+  state.secretaryCatechistId = value.secretary_catechist_id
+  state.treasurerCatechistId = value.treasurer_catechist_id
 }
 
 watch(open, (isOpen) => {
@@ -131,7 +164,9 @@ watch(open, (isOpen) => {
     return
   }
   resetForm()
-  void loadCatechists()
+  if (props.grade !== null) {
+    fillForm(props.grade)
+  }
 })
 
 watch(() => state.code, (value) => {
@@ -161,10 +196,6 @@ function errorDetail(error: unknown): string | undefined {
   return typeof detail === 'string' ? detail : undefined
 }
 
-function optionalCatechistId(value: string): string | null {
-  return value === '' || value === NO_CATECHIST_VALUE ? null : value
-}
-
 async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
   if (!canSubmit.value) {
     return
@@ -174,27 +205,45 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
   serverCodeError.value = undefined
 
   try {
-    const created = await createGrade({
-      path: { study_year_code: props.studyYearCode },
-      body: {
-        code: event.data.code,
-        name: event.data.name,
-        leader_catechist_id: event.data.leaderCatechistId,
-        vice_leader_catechist_id: event.data.viceLeaderCatechistId,
-        secretary_catechist_id: optionalCatechistId(
-          event.data.secretaryCatechistId
-        ),
-        treasurer_catechist_id: optionalCatechistId(
-          event.data.treasurerCatechistId
-        )
-      }
-    })
+    if (isEdit.value && props.grade !== null) {
+      const updated = await updateGrade({
+        path: {
+          study_year_code: props.studyYearCode,
+          grade_id: props.grade.id
+        },
+        body: {
+          name: event.data.name,
+          leader_catechist_id: event.data.leaderCatechistId,
+          vice_leader_catechist_id: event.data.viceLeaderCatechistId,
+          secretary_catechist_id: event.data.secretaryCatechistId,
+          treasurer_catechist_id: event.data.treasurerCatechistId
+        }
+      })
 
-    toast.add({
-      title: t('grades.form.successTitle'),
-      description: t('grades.form.success', { name: created.name }),
-      color: 'success'
-    })
+      toast.add({
+        title: t('grades.form.updateSuccessTitle'),
+        description: t('grades.form.updateSuccess', { name: updated.name }),
+        color: 'success'
+      })
+    } else {
+      const created = await createGrade({
+        path: { study_year_code: props.studyYearCode },
+        body: {
+          code: event.data.code,
+          name: event.data.name,
+          leader_catechist_id: event.data.leaderCatechistId,
+          vice_leader_catechist_id: event.data.viceLeaderCatechistId,
+          secretary_catechist_id: event.data.secretaryCatechistId,
+          treasurer_catechist_id: event.data.treasurerCatechistId
+        }
+      })
+
+      toast.add({
+        title: t('grades.form.successTitle'),
+        description: t('grades.form.success', { name: created.name }),
+        color: 'success'
+      })
+    }
 
     open.value = false
     emit('saved')
@@ -202,22 +251,28 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
     const status = errorStatus(error)
     const detail = errorDetail(error)
 
-    if (status === CONFLICT_STATUS && detail !== 'study_year_readonly') {
+    if (!isEdit.value && status === CONFLICT_STATUS && detail !== 'study_year_readonly') {
       serverCodeError.value = t('grades.form.duplicateCode')
       return
     }
 
     let description: string | undefined
     if (status === CONFLICT_STATUS) {
-      description = t('grades.form.readonly')
+      description = isEdit.value
+        ? t('grades.form.updateReadonly')
+        : t('grades.form.readonly')
     } else if (status === NOT_FOUND_STATUS) {
-      description = t('grades.form.notFound')
-    } else if (status === UNPROCESSABLE_STATUS) {
+      description = isEdit.value
+        ? t('grades.form.updateNotFound')
+        : t('grades.form.notFound')
+    } else if (!isEdit.value && status === UNPROCESSABLE_STATUS) {
       description = t('grades.form.codeTooLong')
     }
 
     toast.add({
-      title: t('grades.form.error'),
+      title: isEdit.value
+        ? t('grades.form.updateError')
+        : t('grades.form.error'),
       description,
       color: 'error'
     })
@@ -230,144 +285,110 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
 <template>
   <UModal
     v-model:open="open"
-    :title="t('grades.form.title')"
-    :description="t('grades.form.description')"
+    :title="title"
+    :description="description"
     :ui="{ description: 'mt-0.5 text-muted text-sm' }"
   >
     <template #body>
-      <div
-        v-if="isLoading"
-        class="space-y-4"
-      >
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-24" />
-          <USkeleton class="h-8 w-full" />
-        </div>
-
-        <div class="space-y-2">
-          <USkeleton class="h-4 w-24" />
-          <USkeleton class="h-8 w-full" />
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div
-            v-for="field in 4"
-            :key="field"
-            class="space-y-2"
-          >
-            <USkeleton class="h-4 w-24" />
-            <USkeleton class="h-8 w-full" />
-          </div>
-        </div>
-      </div>
-
-      <UAlert
-        v-else-if="catechistsError"
-        color="error"
-        variant="subtle"
-        :title="t('grades.form.catechistsError')"
-      >
-        <template #actions>
-          <UButton
-            color="error"
-            variant="outline"
-            :label="t('grades.retry')"
-            @click="loadCatechists"
-          />
-        </template>
-      </UAlert>
-
-      <UForm
-        v-else
-        ref="formRef"
-        :schema="schema"
-        :state="state"
-        :disabled="submitting"
-        class="space-y-4"
-        @submit="onSubmit"
-      >
-        <UFormField
-          :label="t('grades.form.code')"
-          name="code"
-          required
-          :error="serverCodeError"
+      <div class="space-y-4">
+        <UForm
+          ref="formRef"
+          :schema="schema"
+          :state="state"
+          :disabled="submitting"
+          class="space-y-4"
+          @submit="onSubmit"
         >
-          <UFieldGroup class="flex w-full">
-            <span class="inline-flex shrink-0 items-center rounded-s-md bg-elevated px-2.5 py-1.5 font-mono text-base/5 text-muted ring ring-inset ring-accented">
-              {{ studyYearCode }}-
-            </span>
+          <UFormField
+            :label="t('grades.form.code')"
+            name="code"
+            required
+            :error="serverCodeError"
+          >
+            <UFieldGroup class="flex w-full">
+              <span class="inline-flex shrink-0 items-center rounded-s-md bg-elevated px-2.5 py-1.5 font-mono text-base/5 text-muted ring ring-inset ring-accented">
+                {{ studyYearCode }}-
+              </span>
+              <UInput
+                v-model="state.code"
+                :placeholder="t('grades.form.codePlaceholder')"
+                class="w-full flex-1"
+                :disabled="isEdit"
+              />
+            </UFieldGroup>
+          </UFormField>
+
+          <UFormField
+            :label="t('grades.form.name')"
+            name="name"
+            required
+          >
             <UInput
-              v-model="state.code"
-              :placeholder="t('grades.form.codePlaceholder')"
-              class="w-full flex-1"
-            />
-          </UFieldGroup>
-        </UFormField>
-
-        <UFormField
-          :label="t('grades.form.name')"
-          name="name"
-          required
-        >
-          <UInput
-            v-model="state.name"
-            :placeholder="t('grades.form.namePlaceholder')"
-            class="w-full"
-          />
-        </UFormField>
-
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <UFormField
-            :label="t('grades.form.leader')"
-            name="leaderCatechistId"
-            required
-          >
-            <USelect
-              v-model="state.leaderCatechistId"
-              :items="catechistItems"
-              :placeholder="t('grades.form.catechistPlaceholder')"
+              v-model="state.name"
+              :placeholder="t('grades.form.namePlaceholder')"
               class="w-full"
             />
           </UFormField>
 
-          <UFormField
-            :label="t('grades.form.viceLeader')"
-            name="viceLeaderCatechistId"
-            required
-          >
-            <USelect
-              v-model="state.viceLeaderCatechistId"
-              :items="catechistItems"
-              :placeholder="t('grades.form.catechistPlaceholder')"
-              class="w-full"
-            />
-          </UFormField>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <UFormField
+              :label="t('grades.form.leader')"
+              name="leaderCatechistId"
+              required
+            >
+              <CatechistPicker
+                v-model="state.leaderCatechistId"
+                :selected-catechist="selectedLeaderCatechist"
+                :placeholder="t('grades.form.catechistPlaceholder')"
+              />
+            </UFormField>
 
-          <UFormField
-            :label="t('grades.form.secretary')"
-            name="secretaryCatechistId"
-          >
-            <USelect
-              v-model="state.secretaryCatechistId"
-              :items="optionalCatechistItems"
-              :placeholder="t('grades.form.catechistPlaceholder')"
-              class="w-full"
-            />
-          </UFormField>
+            <UFormField
+              :label="t('grades.form.viceLeader')"
+              name="viceLeaderCatechistId"
+              required
+            >
+              <CatechistPicker
+                v-model="state.viceLeaderCatechistId"
+                :selected-catechist="selectedViceLeaderCatechist"
+                :placeholder="t('grades.form.catechistPlaceholder')"
+              />
+            </UFormField>
 
-          <UFormField
-            :label="t('grades.form.treasurer')"
-            name="treasurerCatechistId"
-          >
-            <USelect
-              v-model="state.treasurerCatechistId"
-              :items="optionalCatechistItems"
-              :placeholder="t('grades.form.catechistPlaceholder')"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-      </UForm>
+            <UFormField
+              :label="t('grades.form.secretary')"
+              name="secretaryCatechistId"
+            >
+              <CatechistPicker
+                v-model="state.secretaryCatechistId"
+                :selected-catechist="selectedSecretaryCatechist"
+                :placeholder="t('grades.form.catechistPlaceholder')"
+              />
+            </UFormField>
+
+            <UFormField
+              :label="t('grades.form.treasurer')"
+              name="treasurerCatechistId"
+            >
+              <CatechistPicker
+                v-model="state.treasurerCatechistId"
+                :selected-catechist="selectedTreasurerCatechist"
+                :placeholder="t('grades.form.catechistPlaceholder')"
+              />
+            </UFormField>
+          </div>
+        </UForm>
+
+        <AuditTrail
+          v-if="isEdit && grade"
+          :created-at="grade.created_at"
+          :created-by="grade.created_by"
+          :created-by-name="grade.created_by_name"
+          :updated-at="grade.updated_at"
+          :updated-by="grade.updated_by"
+          :updated-by-name="grade.updated_by_name"
+        />
+      </div>
     </template>
 
     <template #footer>
@@ -380,7 +401,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
           @click="open = false"
         />
         <UButton
-          :label="t('grades.form.submit')"
+          :label="submitLabel"
           color="primary"
           variant="solid"
           type="button"

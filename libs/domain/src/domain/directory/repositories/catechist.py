@@ -34,6 +34,8 @@ class CatechistRepository(Protocol):
         self,
         *,
         include_inactive: bool = False,
+        query: str | None = None,
+        ids: Collection[uuid.UUID] | None = None,
     ) -> list[Catechist]:
-        """Return catechists ordered by name."""
+        """Return filtered catechists ordered by name."""
         ...

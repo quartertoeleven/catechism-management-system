@@ -25,6 +25,8 @@ class ListCatechistsQueryHandler(
         """Return every requested catechist."""
         rows = await self._catechists.list(
             include_inactive=request.include_inactive,
+            query=request.query,
+            ids=request.ids,
         )
         return ListCatechistsResult(
             items=[CatechistView.from_entity(row) for row in rows],

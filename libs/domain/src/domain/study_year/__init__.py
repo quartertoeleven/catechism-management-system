@@ -6,6 +6,7 @@ from domain.study_year.constants import (
     GRADE_CODE_PATTERN,
     GRADE_CODE_SEPARATOR,
     GRADE_NAME_MAX_LENGTH,
+    GRADE_SCHEDULE_NAME_MAX_LENGTH,
 )
 from domain.study_year.errors import (
     GeneralScheduleNotFoundError,
@@ -14,10 +15,17 @@ from domain.study_year.errors import (
     GradeCodeAlreadyExistsError,
     GradeCodeTooLongError,
     GradeNotFoundError,
+    GradeScheduleNotFoundError,
+    GradeSchedulePeriodError,
 )
 from domain.study_year.general_schedule import GeneralSchedule
 from domain.study_year.grade import Grade, compose_grade_code
-from domain.study_year.repositories import GeneralScheduleRepository, GradeRepository
+from domain.study_year.grade_schedule import GradeSchedule
+from domain.study_year.repositories import (
+    GeneralScheduleRepository,
+    GradeRepository,
+    GradeScheduleRepository,
+)
 from domain.study_year.study_year_base_entity import StudyYearBaseEntity
 
 __all__ = [
@@ -26,6 +34,7 @@ __all__ = [
     "GRADE_CODE_PATTERN",
     "GRADE_CODE_SEPARATOR",
     "GRADE_NAME_MAX_LENGTH",
+    "GRADE_SCHEDULE_NAME_MAX_LENGTH",
     "GeneralSchedule",
     "GeneralScheduleNotFoundError",
     "GeneralSchedulePeriodError",
@@ -36,6 +45,10 @@ __all__ = [
     "GradeCodeTooLongError",
     "GradeNotFoundError",
     "GradeRepository",
+    "GradeSchedule",
+    "GradeScheduleNotFoundError",
+    "GradeSchedulePeriodError",
+    "GradeScheduleRepository",
     "StudyYearBaseEntity",
     "compose_grade_code",
 ]

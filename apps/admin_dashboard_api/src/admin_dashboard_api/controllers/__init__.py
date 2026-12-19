@@ -8,6 +8,9 @@ from admin_dashboard_api.controllers.general_schedule_controller import (
     router as general_schedule_router,
 )
 from admin_dashboard_api.controllers.grade_controller import router as grade_router
+from admin_dashboard_api.controllers.grade_schedule_controller import (
+    router as grade_schedule_router,
+)
 from admin_dashboard_api.controllers.health_controller import router as health_router
 from admin_dashboard_api.controllers.master_data_controller import (
     router as master_data_router,
@@ -18,6 +21,7 @@ __all__ = (
     "catechist_router",
     "general_schedule_router",
     "grade_router",
+    "grade_schedule_router",
     "health_router",
     "master_data_router",
 )

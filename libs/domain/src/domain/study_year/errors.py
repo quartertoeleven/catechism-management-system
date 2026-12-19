@@ -12,6 +12,12 @@ GENERAL_SCHEDULE_PERIOD_MESSAGE: Final[str] = (
 GENERAL_SCHEDULE_NOT_FOUND_MESSAGE: Final[str] = (
     "General schedule {schedule_id!s} does not exist."
 )
+GRADE_SCHEDULE_PERIOD_MESSAGE: Final[str] = (
+    "Grade schedule end {end_at!s} is before start {start_at!s}."
+)
+GRADE_SCHEDULE_NOT_FOUND_MESSAGE: Final[str] = (
+    "Grade schedule {schedule_id!s} does not exist."
+)
 GRADE_CODE_ALREADY_EXISTS_MESSAGE: Final[str] = "Grade code {code!r} already exists."
 GRADE_NOT_FOUND_MESSAGE: Final[str] = "Grade {grade_id!s} does not exist."
 GRADE_CODE_TOO_LONG_MESSAGE: Final[str] = (
@@ -42,6 +48,30 @@ class GeneralScheduleNotFoundError(Exception):
     def __init__(self, schedule_id: uuid.UUID) -> None:
         super().__init__(
             GENERAL_SCHEDULE_NOT_FOUND_MESSAGE.format(schedule_id=schedule_id)
+        )
+        self.schedule_id = schedule_id
+
+
+class GradeSchedulePeriodError(Exception):
+    """Raised when a grade schedule ends before it starts."""
+
+    def __init__(self, *, start_at: datetime, end_at: datetime) -> None:
+        super().__init__(
+            GRADE_SCHEDULE_PERIOD_MESSAGE.format(
+                start_at=start_at,
+                end_at=end_at,
+            )
+        )
+        self.start_at = start_at
+        self.end_at = end_at
+
+
+class GradeScheduleNotFoundError(Exception):
+    """Raised when the requested grade schedule does not exist."""
+
+    def __init__(self, schedule_id: uuid.UUID) -> None:
+        super().__init__(
+            GRADE_SCHEDULE_NOT_FOUND_MESSAGE.format(schedule_id=schedule_id)
         )
         self.schedule_id = schedule_id
 

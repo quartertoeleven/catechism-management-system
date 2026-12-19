@@ -72,12 +72,23 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     open.value = false
   }
 }, {
-  label: t('navigation.items.generalSchedules'),
+  label: t('navigation.items.schedules'),
   icon: 'i-lucide-calendar-days',
-  to: '/general-schedules',
-  onSelect: () => {
-    open.value = false
-  }
+  type: 'trigger',
+  defaultOpen: true,
+  children: [{
+    label: t('navigation.items.generalSchedule'),
+    to: '/general-schedule',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
+    label: t('navigation.items.gradeSchedule'),
+    to: '/grade-schedules',
+    onSelect: () => {
+      open.value = false
+    }
+  }]
 }], [{
   label: t('navigation.groups.admin'),
   type: 'label'

@@ -19,6 +19,7 @@ from admin_dashboard_api.controllers import (
     catechist_router,
     general_schedule_router,
     grade_router,
+    grade_schedule_router,
     health_router,
     master_data_router,
 )
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     api_router.include_router(catechist_router)
     api_router.include_router(general_schedule_router)
     api_router.include_router(grade_router)
+    api_router.include_router(grade_schedule_router)
     api_router.include_router(master_data_router)
     app.include_router(api_router)
     return app

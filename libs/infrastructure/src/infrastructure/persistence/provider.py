@@ -9,7 +9,11 @@ from domain.master_data.repositories import (
     ScheduleActivityTypeRepository,
     StudyYearRepository,
 )
-from domain.study_year.repositories import GeneralScheduleRepository, GradeRepository
+from domain.study_year.repositories import (
+    GeneralScheduleRepository,
+    GradeRepository,
+    GradeScheduleRepository,
+)
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -32,6 +36,9 @@ from infrastructure.persistence.study_year.general_schedule_repository import (
 )
 from infrastructure.persistence.study_year.grade_repository import (
     SqlAlchemyGradeRepository,
+)
+from infrastructure.persistence.study_year.grade_schedule_repository import (
+    SqlAlchemyGradeScheduleRepository,
 )
 from infrastructure.persistence.unit_of_work import SqlAlchemyUnitOfWork
 
@@ -116,6 +123,14 @@ class PersistenceProvider(Provider):
     ) -> GradeRepository:
         """Provide the grade repository for the session."""
         return SqlAlchemyGradeRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def grade_schedule_repository(
+        self,
+        session: AsyncSession,
+    ) -> GradeScheduleRepository:
+        """Provide the grade schedule repository for the session."""
+        return SqlAlchemyGradeScheduleRepository(session)
 
     @provide(scope=Scope.REQUEST)
     def unit_of_work(self, session: AsyncSession) -> UnitOfWork:

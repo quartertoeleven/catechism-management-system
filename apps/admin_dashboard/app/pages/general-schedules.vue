@@ -19,6 +19,10 @@ import {
   scheduleWeekdayIndex
 } from '~/utils/general-schedule'
 
+definePageMeta({
+  alias: '/general-schedule'
+})
+
 const SUNDAY_INDEX = 0
 const MONTH_KEY_LENGTH = 7
 

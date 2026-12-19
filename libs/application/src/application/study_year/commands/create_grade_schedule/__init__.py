@@ -1,0 +1,1 @@
+"""Grade schedule creation command."""

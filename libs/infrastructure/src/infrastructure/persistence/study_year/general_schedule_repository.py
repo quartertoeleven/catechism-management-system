@@ -86,6 +86,14 @@ class SqlAlchemyGeneralScheduleRepository:
         row.updated_by = entity.updated_by
         await self._session.flush()
 
+    async def delete(self, entity: GeneralScheduleEntity) -> None:
+        """Soft-delete an existing schedule."""
+        row = await self._load(entity.id)
+        row.is_deleted = entity.is_deleted
+        row.updated_at = entity.updated_at
+        row.updated_by = entity.updated_by
+        await self._session.flush()
+
     async def _load(self, schedule_id: uuid.UUID) -> GeneralSchedule:
         row = await self._session.get(GeneralSchedule, schedule_id)
         if row is None or row.is_deleted:

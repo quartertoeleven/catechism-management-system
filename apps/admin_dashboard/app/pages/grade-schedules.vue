@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
+import type { DropdownMenuItem, TableColumn } from '@nuxt/ui'
 import {
   getGroupedRowModel,
   type ExpandedState,
@@ -68,6 +68,27 @@ const expanded = ref<ExpandedState>({
 
 const formOpen = ref(false)
 const selectedSchedule = ref<GradeScheduleResponse | null>(null)
+const deleteDialogOpen = ref(false)
+const deleteTarget = ref<GradeScheduleResponse | null>(null)
+const syncDialogOpen = ref(false)
+const bulkTimeDialogOpen = ref(false)
+
+const splitMenuItems = computed<DropdownMenuItem[]>(() => [
+  {
+    label: t('gradeSchedules.sync.menuItem'),
+    icon: 'i-lucide-refresh-cw',
+    onSelect() {
+      syncDialogOpen.value = true
+    }
+  },
+  {
+    label: t('gradeSchedules.bulkTime.menuItem'),
+    icon: 'i-lucide-clock',
+    onSelect() {
+      bulkTimeDialogOpen.value = true
+    }
+  }
+])
 
 const gradesData = ref<GradesPageData>({ studyYear: null, items: [] })
 const gradesStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
@@ -80,6 +101,44 @@ const selectedGrade = computed(() => gradesData.value.items
 const scheduleItems = ref<GradeScheduleResponse[]>([])
 const scheduleStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 const scheduleError = ref<Error | null>(null)
+
+const searchQuery = ref('')
+const selectedActivityTypeId = ref<string | null>(null)
+
+const activityTypeFilterItems = computed(() => {
+  const types = new Map<string, {
+    label: string
+    value: string
+    color: string | undefined
+  }>()
+
+  for (const item of scheduleItems.value) {
+    if (!types.has(item.schedule_activity_type_id)) {
+      types.set(item.schedule_activity_type_id, {
+        label: item.schedule_activity_type_name,
+        value: item.schedule_activity_type_id,
+        color: scheduleColorValue(item.schedule_activity_type_color)
+      })
+    }
+  }
+
+  return [...types.values()]
+})
+
+const filteredScheduleItems = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase()
+  const activityTypeId = selectedActivityTypeId.value
+
+  return scheduleItems.value.filter((item) => {
+    if (activityTypeId && item.schedule_activity_type_id !== activityTypeId) {
+      return false
+    }
+    if (query && !item.name.toLocaleLowerCase().includes(query)) {
+      return false
+    }
+    return true
+  })
+})
 
 const gradeItems = computed(() => gradesData.value.items.map(grade => ({
   label: t('gradeSchedules.gradePicker.optionLabel', {
@@ -191,6 +250,8 @@ watch([isInitialized, selectedCode], () => {
 }, { immediate: true })
 
 watch(selectedGrade, (grade) => {
+  searchQuery.value = ''
+  selectedActivityTypeId.value = null
   if (grade === null) {
     clearSchedules()
     return
@@ -201,7 +262,11 @@ watch(selectedGrade, (grade) => {
 function onGradeSelect(value: string | undefined): void {
   selectedGradeId.value = value ?? undefined
   selectedSchedule.value = null
+  deleteTarget.value = null
   formOpen.value = false
+  deleteDialogOpen.value = false
+  syncDialogOpen.value = false
+  bulkTimeDialogOpen.value = false
 }
 
 function openCreate(): void {
@@ -215,6 +280,15 @@ function openCreate(): void {
 function openEdit(schedule: GradeScheduleResponse): void {
   selectedSchedule.value = schedule
   formOpen.value = true
+}
+
+function openDelete(schedule: GradeScheduleResponse): void {
+  deleteTarget.value = schedule
+  deleteDialogOpen.value = true
+}
+
+function onScheduleDeleted(): void {
+  void loadSchedules()
 }
 
 function expandMonthOf(startAt: string): void {
@@ -234,7 +308,7 @@ function onScheduleSaved(startAt: string): void {
 const rows = computed<GradeScheduleRow[]>(() => {
   const groups = new Map<string, GradeScheduleRow>()
 
-  for (const item of scheduleItems.value) {
+  for (const item of filteredScheduleItems.value) {
     const dateKey = scheduleDateKey(item.start_at)
     const activity: GradeScheduleActivity = {
       id: item.id,
@@ -327,14 +401,14 @@ function renderActivityActions(activity: GradeScheduleActivity) {
       })
     ),
     withTooltip(
-      t('gradeSchedules.actions.deleteComingSoon'),
+      t('gradeSchedules.actions.delete'),
       h(UButton, {
         'icon': 'i-lucide-trash',
         'color': 'error',
         'variant': 'ghost',
         'size': 'xs',
         'aria-label': t('gradeSchedules.actions.delete'),
-        'disabled': true
+        'onClick': () => openDelete(activity.source)
       })
     )
   ])
@@ -459,15 +533,29 @@ const skeletonColumnCount = computed(
             :aria-label="t('gradeSchedules.gradePicker.label')"
             :loading="gradesStatus === 'pending'"
             :disabled="gradesStatus === 'pending' || gradeItems.length === 0"
-            class="w-64"
+            class="w-80"
             @update:model-value="onGradeSelect"
-          />
-          <UButton
-            v-if="canModify && selectedGrade"
-            :label="t('gradeSchedules.add')"
-            icon="i-lucide-plus"
-            @click="openCreate"
-          />
+          >
+            <template #default>
+              <span
+                v-if="selectedGrade"
+                class="flex min-w-0 items-center gap-1.5"
+              >
+                <span class="shrink-0 font-semibold text-highlighted">
+                  {{ t('gradeSchedules.gradePicker.selectedLabel') }}
+                </span>
+                <span class="truncate">
+                  {{ t('gradeSchedules.gradePicker.optionLabel', {
+                    name: selectedGrade.name,
+                    code: selectedGrade.code
+                  }) }}
+                </span>
+              </span>
+              <span v-else class="text-dimmed">
+                {{ t('gradeSchedules.gradePicker.placeholder') }}
+              </span>
+            </template>
+          </USelect>
           <GradeScheduleFormDialog
             v-if="gradesData.studyYear && selectedGrade"
             v-model:open="formOpen"
@@ -475,6 +563,28 @@ const skeletonColumnCount = computed(
             :grade-id="selectedGrade.id"
             :schedule="selectedSchedule"
             @saved="onScheduleSaved"
+          />
+          <GradeScheduleSyncDialog
+            v-if="gradesData.studyYear && selectedGrade"
+            v-model:open="syncDialogOpen"
+            :study-year-code="gradesData.studyYear.code"
+            :grade-id="selectedGrade.id"
+            @synced="loadSchedules()"
+          />
+          <GradeScheduleBulkTimeDialog
+            v-if="gradesData.studyYear && selectedGrade"
+            v-model:open="bulkTimeDialogOpen"
+            :study-year-code="gradesData.studyYear.code"
+            :grade-id="selectedGrade.id"
+            @updated="loadSchedules()"
+          />
+          <GradeScheduleDeleteDialog
+            v-if="gradesData.studyYear && selectedGrade"
+            v-model:open="deleteDialogOpen"
+            :study-year-code="gradesData.studyYear.code"
+            :grade-id="selectedGrade.id"
+            :schedule="deleteTarget"
+            @deleted="onScheduleDeleted"
           />
         </template>
       </UDashboardNavbar>
@@ -536,6 +646,61 @@ const skeletonColumnCount = computed(
       </div>
 
       <template v-else-if="gradesData.studyYear">
+        <div
+          v-if="selectedGrade"
+          class="flex flex-wrap items-center gap-3"
+        >
+          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <UInput
+              v-model="searchQuery"
+              icon="i-lucide-search"
+              :placeholder="t('gradeSchedules.filters.namePlaceholder')"
+              :aria-label="t('gradeSchedules.filters.nameLabel')"
+              class="min-w-0 flex-1"
+            />
+            <USelectMenu
+              v-model="selectedActivityTypeId"
+              :items="activityTypeFilterItems"
+              value-key="value"
+              :placeholder="t('gradeSchedules.filters.activityTypePlaceholder')"
+              :clear="true"
+              :aria-label="t('gradeSchedules.filters.activityTypeLabel')"
+              class="w-full shrink-0 sm:w-56"
+            >
+              <template #item-label="{ item }">
+                <div class="flex items-center gap-2">
+                  <span
+                    class="block size-2 shrink-0 rounded-full border border-default"
+                    :style="{ backgroundColor: item.color }"
+                  />
+                  <span class="truncate">{{ item.label }}</span>
+                </div>
+              </template>
+            </USelectMenu>
+          </div>
+          <div
+            v-if="canModify"
+            class="flex shrink-0 items-center"
+          >
+            <UButton
+              :label="t('gradeSchedules.add')"
+              icon="i-lucide-plus"
+              class="rounded-r-none"
+              @click="openCreate"
+            />
+            <UDropdownMenu
+              :items="splitMenuItems"
+              :content="{ align: 'end' }"
+            >
+              <UButton
+                icon="i-lucide-chevron-down"
+                :aria-label="t('gradeSchedules.sync.menuLabel')"
+                class="rounded-l-none"
+              />
+            </UDropdownMenu>
+          </div>
+        </div>
+
         <div
           v-if="!selectedGrade"
           class="flex flex-1 items-center justify-center"

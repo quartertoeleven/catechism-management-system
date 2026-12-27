@@ -11,6 +11,7 @@ class GradeScheduleFields(BaseModel):
     """Validated editable fields of a grade schedule."""
 
     schedule_activity_type_id: uuid.UUID
+    general_schedule_id: uuid.UUID | None = None
     name: str = Field(min_length=1, max_length=GRADE_SCHEDULE_NAME_MAX_LENGTH)
     start_at: datetime
     end_at: datetime | None = None

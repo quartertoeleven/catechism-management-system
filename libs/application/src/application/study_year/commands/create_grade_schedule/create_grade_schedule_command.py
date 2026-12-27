@@ -27,3 +27,4 @@ class CreateGradeScheduleCommand(
     end_at: datetime | None = None
     detail: str | None = None
     is_attendance_check: bool = True
+    general_schedule_id: uuid.UUID | None = None

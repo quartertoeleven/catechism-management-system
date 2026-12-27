@@ -12,6 +12,8 @@ from domain.master_data import (
     StudyYearRepository,
 )
 from domain.study_year import (
+    GeneralScheduleNotFoundError,
+    GeneralScheduleRepository,
     GradeNotFoundError,
     GradeRepository,
     GradeSchedule,
@@ -40,6 +42,7 @@ class CreateGradeScheduleCommandHandler(
         study_years: StudyYearRepository,
         grades: GradeRepository,
         grade_schedules: GradeScheduleRepository,
+        general_schedules: GeneralScheduleRepository,
         activity_types: ScheduleActivityTypeRepository,
         actor: CurrentActor,
         unit_of_work: UnitOfWork,
@@ -48,6 +51,7 @@ class CreateGradeScheduleCommandHandler(
         self._study_years = study_years
         self._grades = grades
         self._grade_schedules = grade_schedules
+        self._general_schedules = general_schedules
         self._activity_types = activity_types
         self._actor = actor
         self._unit_of_work = unit_of_work
@@ -73,6 +77,17 @@ class CreateGradeScheduleCommandHandler(
         if activity_type is None or not activity_type.is_active:
             raise ScheduleActivityTypeNotFoundError(request.schedule_activity_type_id)
 
+        general_schedule = None
+        if request.general_schedule_id is not None:
+            general_schedule = await self._general_schedules.get(
+                request.general_schedule_id
+            )
+            if (
+                general_schedule is None
+                or general_schedule.study_year_id != study_year.id
+            ):
+                raise GeneralScheduleNotFoundError(request.general_schedule_id)
+
         at = datetime.now(UTC)
         schedule = GradeSchedule(
             id=uuid.uuid7(),
@@ -84,14 +99,18 @@ class CreateGradeScheduleCommandHandler(
             updated_by=self._actor.code,
             study_year_id=study_year.id,
             grade_id=grade.id,
-            general_schedule_id=None,
+            general_schedule_id=(
+                general_schedule.id if general_schedule is not None else None
+            ),
             schedule_activity_type_id=activity_type.id,
             name=request.name,
             start_at=request.start_at,
             end_at=request.end_at,
             detail=request.detail,
             is_attendance_check=request.is_attendance_check,
-            source_snapshot_at=None,
+            source_snapshot_at=(
+                general_schedule.updated_at if general_schedule is not None else None
+            ),
         )
 
         async with self._unit_of_work:

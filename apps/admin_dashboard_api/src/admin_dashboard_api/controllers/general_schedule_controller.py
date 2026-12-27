@@ -10,6 +10,9 @@ from application.study_year.commands.create_general_schedule.create_general_sche
 from application.study_year.commands.create_general_schedule.create_general_schedule_request import (
     CreateGeneralScheduleRequest,
 )
+from application.study_year.commands.delete_general_schedule.delete_general_schedule_command import (
+    DeleteGeneralScheduleCommand,
+)
 from application.study_year.commands.update_general_schedule.update_general_schedule_command import (
     UpdateGeneralScheduleCommand,
 )
@@ -268,3 +271,50 @@ async def update_general_schedule(
         ) from error
 
     return GeneralScheduleResponse.from_view(result.item)
+
+
+@router.delete(
+    "/study-years/{study_year_code}/general-schedules/{schedule_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="delete_general_schedule",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ApiErrorResponse,
+            "description": "The study year or schedule does not exist.",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": ApiErrorResponse,
+            "description": "The study year is read-only.",
+        },
+    },
+)
+@inject
+async def delete_general_schedule(
+    study_year_code: str,
+    schedule_id: uuid.UUID,
+    _session: Annotated[Session, Depends(require_session)],
+    mediator: FromDishka[RequestMediator],
+) -> None:
+    """Delete an existing general schedule in a study year."""
+    try:
+        await mediator.send(
+            DeleteGeneralScheduleCommand(
+                study_year_code=study_year_code,
+                schedule_id=schedule_id,
+            )
+        )
+    except StudyYearNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=STUDY_YEAR_NOT_FOUND_DETAIL,
+        ) from error
+    except GeneralScheduleNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=SCHEDULE_NOT_FOUND_DETAIL,
+        ) from error
+    except StudyYearReadonlyError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=STUDY_YEAR_READONLY_DETAIL,
+        ) from error

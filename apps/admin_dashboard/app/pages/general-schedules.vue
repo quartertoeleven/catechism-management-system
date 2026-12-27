@@ -70,6 +70,8 @@ const expanded = ref<ExpandedState>({
 
 const formOpen = ref(false)
 const selectedSchedule = ref<GeneralScheduleResponse | null>(null)
+const deleteDialogOpen = ref(false)
+const deleteTarget = ref<GeneralScheduleResponse | null>(null)
 
 function openCreate(): void {
   selectedSchedule.value = null
@@ -79,6 +81,15 @@ function openCreate(): void {
 function openEdit(schedule: GeneralScheduleResponse): void {
   selectedSchedule.value = schedule
   formOpen.value = true
+}
+
+function openDelete(schedule: GeneralScheduleResponse): void {
+  deleteTarget.value = schedule
+  deleteDialogOpen.value = true
+}
+
+function onScheduleDeleted(): void {
+  void load()
 }
 
 function expandMonthOf(startAt: string): void {
@@ -98,6 +109,44 @@ function onScheduleSaved(startAt: string): void {
 const data = ref<GeneralSchedulePageData>({ studyYear: null, items: [] })
 const status = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 const error = ref<Error | null>(null)
+
+const searchQuery = ref('')
+const selectedActivityTypeId = ref<string | null>(null)
+
+const activityTypeFilterItems = computed(() => {
+  const types = new Map<string, {
+    label: string
+    value: string
+    color: string | undefined
+  }>()
+
+  for (const item of data.value.items) {
+    if (!types.has(item.schedule_activity_type_id)) {
+      types.set(item.schedule_activity_type_id, {
+        label: item.schedule_activity_type_name,
+        value: item.schedule_activity_type_id,
+        color: scheduleColorValue(item.schedule_activity_type_color)
+      })
+    }
+  }
+
+  return [...types.values()]
+})
+
+const filteredItems = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase()
+  const activityTypeId = selectedActivityTypeId.value
+
+  return data.value.items.filter((item) => {
+    if (activityTypeId && item.schedule_activity_type_id !== activityTypeId) {
+      return false
+    }
+    if (query && !item.name.toLocaleLowerCase().includes(query)) {
+      return false
+    }
+    return true
+  })
+})
 
 let loadRequestId = 0
 
@@ -136,6 +185,8 @@ async function load(): Promise<void> {
 }
 
 watch([isInitialized, selectedCode], () => {
+  searchQuery.value = ''
+  selectedActivityTypeId.value = null
   void load()
 }, { immediate: true })
 
@@ -144,7 +195,7 @@ const isAwaitingSelection = computed(() => !isInitialized.value)
 const rows = computed<GeneralScheduleRow[]>(() => {
   const groups = new Map<string, GeneralScheduleRow>()
 
-  for (const item of data.value?.items ?? []) {
+  for (const item of filteredItems.value) {
     const dateKey = scheduleDateKey(item.start_at)
     const activity: GeneralScheduleActivity = {
       id: item.id,
@@ -237,14 +288,14 @@ function renderActivityActions(activity: GeneralScheduleActivity) {
       })
     ),
     withTooltip(
-      t('generalSchedules.actions.deleteComingSoon'),
+      t('generalSchedules.actions.delete'),
       h(UButton, {
         'icon': 'i-lucide-trash',
         'color': 'error',
         'variant': 'ghost',
         'size': 'xs',
         'aria-label': t('generalSchedules.actions.delete'),
-        'disabled': true
+        'onClick': () => openDelete(activity.source)
       })
     )
   ])
@@ -347,18 +398,19 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
         </template>
 
         <template #right>
-          <UButton
-            v-if="data?.studyYear"
-            :label="t('generalSchedules.add')"
-            icon="i-lucide-plus"
-            @click="openCreate"
-          />
           <GeneralScheduleFormDialog
             v-if="data?.studyYear"
             v-model:open="formOpen"
             :study-year-code="data.studyYear.code"
             :schedule="selectedSchedule"
             @saved="onScheduleSaved"
+          />
+          <GeneralScheduleDeleteDialog
+            v-if="data?.studyYear"
+            v-model:open="deleteDialogOpen"
+            :study-year-code="data.studyYear.code"
+            :schedule="deleteTarget"
+            @deleted="onScheduleDeleted"
           />
         </template>
       </UDashboardNavbar>
@@ -389,6 +441,47 @@ const columns: TableColumn<GeneralScheduleRow>[] = [
         variant="subtle"
         :title="t('generalSchedules.noCurrentStudyYear')"
       />
+
+      <div
+        v-if="data?.studyYear && status === 'success'"
+        class="flex flex-wrap items-center gap-3"
+      >
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <UInput
+            v-model="searchQuery"
+            icon="i-lucide-search"
+            :placeholder="t('generalSchedules.filters.namePlaceholder')"
+            :aria-label="t('generalSchedules.filters.nameLabel')"
+            class="min-w-0 flex-1"
+          />
+          <USelectMenu
+            v-model="selectedActivityTypeId"
+            :items="activityTypeFilterItems"
+            value-key="value"
+            :placeholder="t('generalSchedules.filters.activityTypePlaceholder')"
+            :clear="true"
+            :aria-label="t('generalSchedules.filters.activityTypeLabel')"
+            class="w-full shrink-0 sm:w-56"
+          >
+            <template #item-label="{ item }">
+              <div class="flex items-center gap-2">
+                <span
+                  class="block size-2 shrink-0 rounded-full border border-default"
+                  :style="{ backgroundColor: item.color }"
+                />
+                <span class="truncate">{{ item.label }}</span>
+              </div>
+            </template>
+          </USelectMenu>
+        </div>
+        <div class="flex shrink-0 items-center">
+          <UButton
+            :label="t('generalSchedules.add')"
+            icon="i-lucide-plus"
+            @click="openCreate"
+          />
+        </div>
+      </div>
 
       <div
         v-if="isAwaitingSelection || status === 'pending'"

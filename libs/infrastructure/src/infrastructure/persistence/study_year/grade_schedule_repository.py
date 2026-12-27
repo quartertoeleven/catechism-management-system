@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 
 from domain.study_year.errors import GradeScheduleNotFoundError
 from domain.study_year.grade_schedule import GradeSchedule as GradeScheduleEntity
@@ -45,6 +46,28 @@ class SqlAlchemyGradeScheduleRepository:
         rows = await self._session.scalars(statement)
         return [_to_entity(row) for row in rows]
 
+    async def list_linked_by_general_ids(
+        self,
+        grade_id: uuid.UUID,
+        general_schedule_ids: Iterable[uuid.UUID],
+    ) -> dict[uuid.UUID, GradeScheduleEntity]:
+        """Return non-deleted grade schedules linked to general schedules."""
+        ids = list(general_schedule_ids)
+        if not ids:
+            return {}
+
+        statement = select(GradeSchedule).where(
+            GradeSchedule.grade_id == grade_id,
+            GradeSchedule.general_schedule_id.in_(ids),
+            GradeSchedule.is_deleted.is_(False),
+        )
+        rows = await self._session.scalars(statement)
+        return {
+            row.general_schedule_id: _to_entity(row)
+            for row in rows
+            if row.general_schedule_id is not None
+        }
+
     async def add(self, entity: GradeScheduleEntity) -> None:
         """Add a newly created schedule to the collection."""
         row = GradeSchedule(
@@ -71,6 +94,24 @@ class SqlAlchemyGradeScheduleRepository:
             self._session.add(row)
             await self._session.flush()
 
+    async def list_by_general_schedule(
+        self,
+        study_year_id: uuid.UUID,
+        general_schedule_id: uuid.UUID,
+    ) -> list[GradeScheduleEntity]:
+        """Return non-deleted grade schedules linked to a general schedule."""
+        statement = (
+            select(GradeSchedule)
+            .where(
+                GradeSchedule.study_year_id == study_year_id,
+                GradeSchedule.general_schedule_id == general_schedule_id,
+                GradeSchedule.is_deleted.is_(False),
+            )
+            .order_by(GradeSchedule.start_at, GradeSchedule.name)
+        )
+        rows = await self._session.scalars(statement)
+        return [_to_entity(row) for row in rows]
+
     async def get(self, schedule_id: uuid.UUID) -> GradeScheduleEntity | None:
         """Return the schedule with the given id, if any."""
         row = await self._session.get(GradeSchedule, schedule_id)
@@ -90,6 +131,14 @@ class SqlAlchemyGradeScheduleRepository:
         row.detail = entity.detail
         row.is_attendance_check = entity.is_attendance_check
         row.source_snapshot_at = entity.source_snapshot_at
+        row.updated_at = entity.updated_at
+        row.updated_by = entity.updated_by
+        await self._session.flush()
+
+    async def delete(self, entity: GradeScheduleEntity) -> None:
+        """Soft-delete an existing schedule."""
+        row = await self._load(entity.id)
+        row.is_deleted = entity.is_deleted
         row.updated_at = entity.updated_at
         row.updated_by = entity.updated_by
         await self._session.flush()

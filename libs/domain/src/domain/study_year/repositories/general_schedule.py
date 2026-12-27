@@ -29,3 +29,7 @@ class GeneralScheduleRepository(Protocol):
     async def update(self, entity: GeneralSchedule) -> None:
         """Persist changes made to an existing general schedule."""
         ...
+
+    async def delete(self, entity: GeneralSchedule) -> None:
+        """Soft-delete an existing general schedule."""
+        ...

@@ -12,14 +12,18 @@ import {
 import {
   createGradeSchedule,
   getGradeSchedule,
+  listGeneralSchedules,
   listScheduleActivityTypes,
   updateGradeSchedule,
+  type GeneralScheduleResponse,
   type GradeScheduleResponse,
   type ScheduleActivityTypeResponse
 } from '~/generated-client'
 import {
   GRADE_SCHEDULE_NAME_MAX_LENGTH,
-  SCHEDULE_TIME_ZONE
+  SCHEDULE_TIME_ZONE,
+  formatScheduleDate,
+  scheduleColorValue
 } from '~/utils/general-schedule'
 
 const props = defineProps<{
@@ -44,15 +48,19 @@ const INVALID_PERIOD_STATUS = 422
 const formRef = ref<{ submit: () => Promise<void> }>()
 const submitting = ref(false)
 const loadingActivityTypes = ref(false)
+const loadingGeneralSchedules = ref(false)
 const loadingSchedule = ref(false)
 const activityTypesError = ref(false)
+const generalSchedulesError = ref(false)
 const scheduleErrorStatus = ref<number | undefined>()
 const activityTypes = ref<ScheduleActivityTypeResponse[]>([])
+const generalSchedules = ref<GeneralScheduleResponse[]>([])
 const loadedSchedule = ref<GradeScheduleResponse | null>(null)
 const startDatePickerOpen = ref(false)
 const endDatePickerOpen = ref(false)
 
 const state = shallowReactive({
+  generalScheduleId: undefined as string | undefined,
   scheduleActivityTypeId: '',
   name: '',
   startDate: undefined as DateValue | undefined,
@@ -69,8 +77,14 @@ const isEdit = computed(() => props.schedule !== null)
 const currentSchedule = computed(() => loadedSchedule.value)
 
 const isLoading = computed(
-  () => loadingActivityTypes.value || loadingSchedule.value
+  () => loadingActivityTypes.value
+    || loadingGeneralSchedules.value
+    || loadingSchedule.value
 )
+
+const lookupErrorTitle = computed(() => activityTypesError.value
+  ? t('gradeSchedules.form.activityTypesError')
+  : t('gradeSchedules.form.generalSchedulesError'))
 
 const activityTypeItems = computed(() => activityTypes.value
   .filter(activityType => activityType.is_active
@@ -79,6 +93,16 @@ const activityTypeItems = computed(() => activityTypes.value
     label: `${activityType.code} - ${activityType.name}`,
     value: activityType.id
   })))
+
+const generalScheduleItems = computed(() => generalSchedules.value.map(
+  schedule => ({
+    id: schedule.id,
+    label: `${formatScheduleDate(schedule.start_at)} - ${schedule.schedule_activity_type_name} - ${schedule.name}`,
+    name: schedule.name,
+    activityTypeName: schedule.schedule_activity_type_name,
+    color: scheduleColorValue(schedule.schedule_activity_type_color)
+  })
+))
 
 const title = computed(() => isEdit.value
   ? t('gradeSchedules.form.editTitle')
@@ -103,6 +127,7 @@ const startTimeRequired = z.custom<Time>(
 )
 
 const schema = computed(() => z.object({
+  generalScheduleId: z.string().optional(),
   scheduleActivityTypeId: z.string()
     .min(1, t('gradeSchedules.form.validation.activityTypeRequired')),
   name: z.string()
@@ -160,6 +185,7 @@ type Schema = z.output<typeof schema.value>
 
 const canSubmit = computed(() => !submitting.value
   && !loadingActivityTypes.value
+  && !loadingGeneralSchedules.value
   && !loadingSchedule.value
   && scheduleErrorStatus.value === undefined)
 
@@ -187,6 +213,7 @@ function zonedParts(value: string): { date: DateValue, time: Time } {
 }
 
 function fillForm(schedule: GradeScheduleResponse): void {
+  state.generalScheduleId = schedule.general_schedule_id ?? undefined
   state.scheduleActivityTypeId = schedule.schedule_activity_type_id
   state.name = schedule.name
   state.detail = schedule.detail ?? ''
@@ -209,7 +236,45 @@ function fillForm(schedule: GradeScheduleResponse): void {
   state.endTime = end.time
 }
 
+function fillFormFromGeneralSchedule(schedule: GeneralScheduleResponse): void {
+  state.scheduleActivityTypeId = schedule.schedule_activity_type_id
+  state.name = schedule.name
+  state.detail = schedule.detail ?? ''
+  state.isAttendanceCheck = schedule.is_attendance_check
+
+  const start = zonedParts(schedule.start_at)
+  state.startDate = start.date
+  state.startTime = start.time
+
+  if (schedule.end_at === null) {
+    state.hasEnd = false
+    state.endDate = undefined
+    state.endTime = undefined
+  } else {
+    const end = zonedParts(schedule.end_at)
+    state.hasEnd = true
+    state.endDate = end.date
+    state.endTime = end.time
+  }
+
+  startDatePickerOpen.value = false
+  endDatePickerOpen.value = false
+}
+
+function onGeneralScheduleSelect(value: string | null | undefined): void {
+  state.generalScheduleId = value ?? undefined
+  if (!value) {
+    return
+  }
+
+  const source = generalSchedules.value.find(item => item.id === value)
+  if (source !== undefined) {
+    fillFormFromGeneralSchedule(source)
+  }
+}
+
 function resetForm(): void {
+  state.generalScheduleId = undefined
   state.scheduleActivityTypeId = ''
   state.name = ''
   state.startDate = undefined
@@ -248,6 +313,22 @@ async function loadActivityTypes(): Promise<void> {
   }
 }
 
+async function loadGeneralSchedules(): Promise<void> {
+  loadingGeneralSchedules.value = true
+  generalSchedulesError.value = false
+
+  try {
+    const result = await listGeneralSchedules({
+      path: { study_year_code: props.studyYearCode }
+    })
+    generalSchedules.value = result.items
+  } catch {
+    generalSchedulesError.value = true
+  } finally {
+    loadingGeneralSchedules.value = false
+  }
+}
+
 async function loadSchedule(): Promise<void> {
   const schedule = props.schedule
   if (schedule === null) {
@@ -276,6 +357,7 @@ async function loadSchedule(): Promise<void> {
 
 function retryLoad(): void {
   void loadActivityTypes()
+  void loadGeneralSchedules()
   if (props.schedule !== null) {
     void loadSchedule()
   }
@@ -293,6 +375,7 @@ watch(open, (isOpen) => {
     void loadSchedule()
   }
   void loadActivityTypes()
+  void loadGeneralSchedules()
 })
 
 watch(() => state.hasEnd, (hasEnd) => {
@@ -317,6 +400,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
       : null
 
     const body = {
+      general_schedule_id: event.data.generalScheduleId ?? null,
       schedule_activity_type_id: event.data.scheduleActivityTypeId,
       name: event.data.name,
       start_at: instantOf(
@@ -396,6 +480,11 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
         v-if="isLoading"
         class="space-y-4"
       >
+        <div class="space-y-2">
+          <USkeleton class="h-4 w-32" />
+          <USkeleton class="h-8 w-full" />
+        </div>
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="space-y-2">
             <USkeleton class="h-4 w-24" />
@@ -441,10 +530,10 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
       </UAlert>
 
       <UAlert
-        v-else-if="activityTypesError"
+        v-else-if="activityTypesError || generalSchedulesError"
         color="error"
         variant="subtle"
-        :title="t('gradeSchedules.form.activityTypesError')"
+        :title="lookupErrorTitle"
       >
         <template #actions>
           <UButton
@@ -465,6 +554,36 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
         class="space-y-4"
         @submit="onSubmit"
       >
+        <UFormField
+          :label="t('gradeSchedules.form.generalSchedule')"
+          :help="t('gradeSchedules.form.generalScheduleHint')"
+          name="generalScheduleId"
+        >
+          <USelectMenu
+            :model-value="state.generalScheduleId"
+            :items="generalScheduleItems"
+            value-key="id"
+            :placeholder="t('gradeSchedules.form.generalSchedulePlaceholder')"
+            :clear="!submitting"
+            :loading="loadingGeneralSchedules"
+            :disabled="loadingGeneralSchedules"
+            class="w-full"
+            @update:model-value="onGeneralScheduleSelect"
+          >
+            <template #item-label="{ item }">
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  class="block size-2 shrink-0 rounded-full border border-default"
+                  :style="{ backgroundColor: item.color }"
+                />
+                <span class="truncate">{{ item.label }}</span>
+              </div>
+            </template>
+          </USelectMenu>
+        </UFormField>
+
+        <USeparator />
+
         <UFormField
           :label="t('gradeSchedules.form.activityType')"
           name="scheduleActivityTypeId"

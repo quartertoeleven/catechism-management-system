@@ -12,6 +12,14 @@ const gradeSchedulesPath = computed(() => selectedGradeCode.value
   ? `/grades/${selectedGradeCode.value}/schedules`
   : '/grades/schedules')
 
+const gradeExamsPath = computed(() => selectedGradeCode.value
+  ? `/grades/${selectedGradeCode.value}/exams`
+  : '/grades/exams')
+
+const gradeConfigurationPath = computed(() => selectedGradeCode.value
+  ? `/grades/${selectedGradeCode.value}/configuration`
+  : '/grades/configuration')
+
 const links = computed<NavigationMenuItem[][]>(() => [[{
   label: t('navigation.groups.deprecated'),
   type: 'label'
@@ -90,9 +98,72 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
   label: t('navigation.groups.grade'),
   type: 'label'
 }, {
+  label: t('navigation.items.gradeConfiguration'),
+  icon: 'i-lucide-settings-2',
+  to: gradeConfigurationPath.value,
+  onSelect: () => {
+    open.value = false
+  }
+}, {
   label: t('navigation.items.gradeSchedules'),
   icon: 'i-lucide-calendar-range',
   to: gradeSchedulesPath.value,
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.items.gradeExams'),
+  icon: 'i-lucide-clipboard-check',
+  to: gradeExamsPath.value,
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.groups.classes'),
+  type: 'label'
+}, {
+  label: t('navigation.items.classOverview'),
+  icon: 'i-lucide-layout-dashboard',
+  to: '/units/overview',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.items.classList'),
+  icon: 'i-lucide-users',
+  to: '/units',
+  exact: true,
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.items.classAttendance'),
+  icon: 'i-lucide-user-check',
+  to: '/units/attendance',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.items.classExams'),
+  icon: 'i-lucide-clipboard-list',
+  to: '/units/exams',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.groups.dictionary'),
+  type: 'label'
+}, {
+  label: t('navigation.items.catechists'),
+  icon: 'i-lucide-book-user',
+  to: '/dictionary/catechists',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.items.students'),
+  icon: 'i-lucide-graduation-cap',
+  to: '/dictionary/students',
   onSelect: () => {
     open.value = false
   }
@@ -117,6 +188,13 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
       open.value = false
     }
   }]
+}, {
+  label: t('navigation.items.systemConfiguration'),
+  icon: 'i-lucide-settings',
+  to: '/admin/system-configuration',
+  onSelect: () => {
+    open.value = false
+  }
 }], [{
   label: 'Feedback',
   icon: 'i-lucide-message-circle',

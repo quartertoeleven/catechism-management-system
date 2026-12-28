@@ -6,6 +6,7 @@ import uuid
 
 from domain.study_year.errors import (
     GradeCodeAlreadyExistsError,
+    GradeCodeExistsAsSoftDeletedError,
     GradeNotFoundError,
 )
 from domain.study_year.grade import Grade as GradeEntity
@@ -26,13 +27,12 @@ class SqlAlchemyGradeRepository:
         self,
         study_year_id: uuid.UUID,
     ) -> list[GradeEntity]:
-        """Return active grades for a study year ordered by code."""
+        """Return non-deleted grades for a study year ordered by code."""
         statement = (
             select(Grade)
             .where(
                 Grade.study_year_id == study_year_id,
                 Grade.is_deleted.is_(False),
-                Grade.is_active.is_(True),
             )
             .order_by(Grade.code)
         )
@@ -63,6 +63,16 @@ class SqlAlchemyGradeRepository:
                 self._session.add(row)
                 await self._session.flush()
         except IntegrityError as error:
+            existing = await self.get_by_code_including_deleted(entity.code)
+            if (
+                existing is not None
+                and existing.is_deleted
+                and existing.study_year_id == entity.study_year_id
+            ):
+                raise GradeCodeExistsAsSoftDeletedError(
+                    code=entity.code,
+                    grade_name=existing.name,
+                ) from error
             raise GradeCodeAlreadyExistsError(entity.code) from error
 
     async def get(self, grade_id: uuid.UUID) -> GradeEntity | None:
@@ -83,6 +93,16 @@ class SqlAlchemyGradeRepository:
             return None
         return _to_entity(row)
 
+    async def get_by_code_including_deleted(
+        self,
+        grade_code: str,
+    ) -> GradeEntity | None:
+        """Return the grade with the given code, including soft-deleted rows."""
+        row = await self._session.scalar(select(Grade).where(Grade.code == grade_code))
+        if row is None:
+            return None
+        return _to_entity(row)
+
     async def update(self, entity: GradeEntity) -> None:
         """Persist changes made to an existing grade."""
         row = await self._load(entity.id)
@@ -98,6 +118,16 @@ class SqlAlchemyGradeRepository:
     async def delete(self, entity: GradeEntity) -> None:
         """Soft-delete an existing grade."""
         row = await self._load(entity.id)
+        row.is_deleted = entity.is_deleted
+        row.updated_at = entity.updated_at
+        row.updated_by = entity.updated_by
+        await self._session.flush()
+
+    async def restore(self, entity: GradeEntity) -> None:
+        """Clear the soft-delete marker of a grade."""
+        row = await self._session.get(Grade, entity.id)
+        if row is None:
+            raise GradeNotFoundError(entity.id)
         row.is_deleted = entity.is_deleted
         row.updated_at = entity.updated_at
         row.updated_by = entity.updated_by

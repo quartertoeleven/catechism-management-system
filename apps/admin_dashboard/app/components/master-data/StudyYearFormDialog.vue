@@ -4,6 +4,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 import {
   createStudyYear,
   getStudyYear,
+  restoreStudyYear,
   updateStudyYear,
   type StudyYearDetailResponse
 } from '~/generated-client'
@@ -14,7 +15,7 @@ import {
 } from '~/utils/study-year'
 
 const props = defineProps<{
-  studyYearId: string | null
+  studyYearCode: string | null
 }>()
 
 const emit = defineEmits<{
@@ -28,15 +29,18 @@ const toast = useToast()
 
 const CONFLICT_STATUS = 409
 const NOT_FOUND_STATUS = 404
+const STUDY_YEAR_CODE_EXISTS_AS_SOFT_DELETED_DETAIL = 'study_year_code_exists_as_soft_deleted'
 
 const formRef = ref<{ submit: () => Promise<void> }>()
 const submitting = ref(false)
+const restoring = ref(false)
 const loadingDetail = ref(false)
 const detailError = ref(false)
 const detail = ref<StudyYearDetailResponse | null>(null)
 const serverCodeError = ref<string>()
+const restoreTarget = ref<{ code: string, studyYearName: string } | null>(null)
 
-const isEdit = computed(() => props.studyYearId !== null)
+const isEdit = computed(() => props.studyYearCode !== null)
 
 const state = reactive({
   code: '',
@@ -83,7 +87,18 @@ const submitLabel = computed(() => isEdit.value
   ? t('studyYears.form.save')
   : t('studyYears.form.submit'))
 
+const showingRestorePrompt = computed(() => restoreTarget.value !== null)
+
+const modalTitle = computed(() => showingRestorePrompt.value
+  ? t('studyYears.form.restorePrompt.title')
+  : title.value)
+
+const modalDescription = computed(() => showingRestorePrompt.value
+  ? undefined
+  : description.value)
+
 const canSubmit = computed(() => !submitting.value
+  && !restoring.value
   && !loadingDetail.value
   && !detailError.value)
 
@@ -91,6 +106,7 @@ function resetForm(): void {
   state.code = ''
   state.name = ''
   serverCodeError.value = undefined
+  restoreTarget.value = null
 }
 
 function fillForm(value: StudyYearDetailResponse): void {
@@ -98,14 +114,14 @@ function fillForm(value: StudyYearDetailResponse): void {
   state.name = value.name
 }
 
-async function loadDetail(studyYearId: string): Promise<void> {
+async function loadDetail(studyYearCode: string): Promise<void> {
   loadingDetail.value = true
   detailError.value = false
   detail.value = null
 
   try {
     const result = await getStudyYear({
-      path: { study_year_id: studyYearId }
+      path: { study_year_code: studyYearCode }
     })
     detail.value = result
     fillForm(result)
@@ -117,13 +133,13 @@ async function loadDetail(studyYearId: string): Promise<void> {
 }
 
 function retryLoad(): void {
-  if (props.studyYearId === null) {
+  if (props.studyYearCode === null) {
     return
   }
-  void loadDetail(props.studyYearId)
+  void loadDetail(props.studyYearCode)
 }
 
-watch([open, () => props.studyYearId], ([isOpen, studyYearId]) => {
+watch([open, () => props.studyYearCode], ([isOpen, studyYearCode]) => {
   if (!isOpen) {
     return
   }
@@ -132,8 +148,8 @@ watch([open, () => props.studyYearId], ([isOpen, studyYearId]) => {
   detailError.value = false
   resetForm()
 
-  if (studyYearId !== null) {
-    void loadDetail(studyYearId)
+  if (studyYearCode !== null) {
+    void loadDetail(studyYearCode)
   }
 })
 
@@ -156,6 +172,68 @@ function errorStatus(error: unknown): number | undefined {
   return statusCode ?? status
 }
 
+function errorField(error: unknown, key: string): string | undefined {
+  if (typeof error !== 'object' || error === null) {
+    return undefined
+  }
+  const payload = error as Record<string, unknown>
+  const value = payload[key]
+  if (typeof value === 'string') {
+    return value
+  }
+  const data = payload.data
+  if (typeof data !== 'object' || data === null) {
+    return undefined
+  }
+  const nested = (data as Record<string, unknown>)[key]
+  return typeof nested === 'string' ? nested : undefined
+}
+
+function cancelRestore(): void {
+  if (restoring.value) {
+    return
+  }
+  restoreTarget.value = null
+  serverCodeError.value = t('studyYears.form.duplicateCode')
+}
+
+async function confirmRestore(): Promise<void> {
+  const target = restoreTarget.value
+  if (!target || restoring.value) {
+    return
+  }
+  restoring.value = true
+
+  try {
+    const restored = await restoreStudyYear({
+      path: { study_year_code: target.code }
+    })
+
+    toast.add({
+      title: t('studyYears.form.restorePrompt.successTitle'),
+      description: t('studyYears.form.restorePrompt.success', {
+        name: restored.name
+      }),
+      color: 'success'
+    })
+
+    restoreTarget.value = null
+    open.value = false
+    emit('saved')
+  } catch (error) {
+    const status = errorStatus(error)
+    toast.add({
+      title: t('studyYears.form.restorePrompt.error'),
+      description: status === NOT_FOUND_STATUS
+        ? t('studyYears.form.restorePrompt.notFound')
+        : undefined,
+      color: 'error'
+    })
+  } finally {
+    restoring.value = false
+  }
+}
+
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   if (!canSubmit.value) {
     return
@@ -165,9 +243,9 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   serverCodeError.value = undefined
 
   try {
-    if (isEdit.value && props.studyYearId !== null) {
+    if (isEdit.value && props.studyYearCode !== null) {
       const updated = await updateStudyYear({
-        path: { study_year_id: props.studyYearId },
+        path: { study_year_code: props.studyYearCode },
         body: {
           name: event.data.name
         }
@@ -201,6 +279,19 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     emit('saved')
   } catch (error) {
     const status = errorStatus(error)
+    const detail = errorField(error, 'detail')
+
+    if (
+      !isEdit.value
+      && status === CONFLICT_STATUS
+      && detail === STUDY_YEAR_CODE_EXISTS_AS_SOFT_DELETED_DETAIL
+    ) {
+      restoreTarget.value = {
+        code: event.data.code,
+        studyYearName: errorField(error, 'study_year_name') ?? ''
+      }
+      return
+    }
 
     if (!isEdit.value && status === CONFLICT_STATUS) {
       serverCodeError.value = t('studyYears.form.duplicateCode')
@@ -225,13 +316,36 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 <template>
   <UModal
     v-model:open="open"
-    :title="title"
-    :description="description"
+    :title="modalTitle"
+    :description="modalDescription"
+    :dismissible="!submitting && !restoring"
+    :close="!submitting && !restoring"
     :ui="{ description: 'mt-0.5 text-muted text-sm' }"
   >
     <template #body>
       <div
-        v-if="isEdit && loadingDetail"
+        v-if="restoreTarget"
+        class="space-y-3"
+      >
+        <i18n-t
+          keypath="studyYears.form.restorePrompt.description"
+          tag="p"
+          class="text-sm text-default"
+        >
+          <template #code>
+            <span class="font-semibold">{{ restoreTarget.code }}</span>
+          </template>
+          <template #name>
+            <span class="font-semibold">{{ restoreTarget.studyYearName }}</span>
+          </template>
+        </i18n-t>
+        <p class="text-sm text-muted">
+          {{ t('studyYears.form.restorePrompt.asIs') }}
+        </p>
+      </div>
+
+      <div
+        v-else-if="isEdit && loadingDetail"
         class="space-y-4"
       >
         <div class="space-y-2">
@@ -324,7 +438,31 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div
+        v-if="restoreTarget"
+        class="flex w-full justify-end gap-2"
+      >
+        <UButton
+          :label="t('studyYears.form.restorePrompt.cancel')"
+          color="neutral"
+          variant="subtle"
+          :disabled="restoring"
+          @click="cancelRestore"
+        />
+        <UButton
+          :label="t('studyYears.form.restorePrompt.confirm')"
+          color="primary"
+          variant="solid"
+          :loading="restoring"
+          :disabled="restoring"
+          @click="confirmRestore"
+        />
+      </div>
+
+      <div
+        v-else
+        class="flex w-full justify-end gap-2"
+      >
         <UButton
           :label="t('studyYears.form.cancel')"
           color="neutral"

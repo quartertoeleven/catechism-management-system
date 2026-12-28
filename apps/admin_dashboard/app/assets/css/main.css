@@ -5,6 +5,18 @@ html, body {
   @apply h-screen overflow-hidden;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
 

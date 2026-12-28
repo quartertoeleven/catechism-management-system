@@ -3,12 +3,14 @@ import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import {
   createGrade,
+  restoreGrade,
   updateGrade,
   type GradeResponse
 } from '~/generated-client'
 import {
   GRADE_CODE_PATTERN,
   GRADE_NAME_MAX_LENGTH,
+  composeGradeCode,
   gradeCodeSuffix,
   gradeCodeSuffixMaxLength
 } from '~/utils/grade'
@@ -30,10 +32,13 @@ const toast = useToast()
 const CONFLICT_STATUS = 409
 const NOT_FOUND_STATUS = 404
 const UNPROCESSABLE_STATUS = 422
+const GRADE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL = 'grade_code_exists_as_soft_deleted'
 
 const formRef = ref<{ submit: () => Promise<void> }>()
 const submitting = ref(false)
+const restoring = ref(false)
 const serverCodeError = ref<string>()
+const restoreTarget = ref<{ code: string, gradeName: string } | null>(null)
 
 const isEdit = computed(() => props.grade !== null)
 
@@ -126,7 +131,8 @@ const selectedTreasurerCatechist = computed(() => selectedCatechistSeed(
   props.grade?.treasurer_catechist_name
 ))
 
-const canSubmit = computed(() => !submitting.value)
+const canSubmit = computed(() => !submitting.value && !restoring.value)
+const showingRestorePrompt = computed(() => restoreTarget.value !== null)
 
 const title = computed(() => isEdit.value
   ? t('grades.form.editTitle')
@@ -135,6 +141,14 @@ const title = computed(() => isEdit.value
 const description = computed(() => isEdit.value
   ? t('grades.form.editDescription')
   : t('grades.form.description'))
+
+const modalTitle = computed(() => showingRestorePrompt.value
+  ? t('grades.form.restorePrompt.title')
+  : title.value)
+
+const modalDescription = computed(() => showingRestorePrompt.value
+  ? undefined
+  : description.value)
 
 const submitLabel = computed(() => isEdit.value
   ? t('grades.form.save')
@@ -148,6 +162,7 @@ function resetForm(): void {
   state.secretaryCatechistId = null
   state.treasurerCatechistId = null
   serverCodeError.value = undefined
+  restoreTarget.value = null
 }
 
 function fillForm(value: GradeResponse): void {
@@ -188,12 +203,74 @@ function errorStatus(error: unknown): number | undefined {
   return statusCode ?? status
 }
 
-function errorDetail(error: unknown): string | undefined {
+function errorField(error: unknown, key: string): string | undefined {
   if (typeof error !== 'object' || error === null) {
     return undefined
   }
-  const { detail } = error as { detail?: unknown }
-  return typeof detail === 'string' ? detail : undefined
+  const payload = error as Record<string, unknown>
+  const value = payload[key]
+  if (typeof value === 'string') {
+    return value
+  }
+  const data = payload.data
+  if (typeof data !== 'object' || data === null) {
+    return undefined
+  }
+  const nested = (data as Record<string, unknown>)[key]
+  return typeof nested === 'string' ? nested : undefined
+}
+
+function cancelRestore(): void {
+  if (restoring.value) {
+    return
+  }
+  restoreTarget.value = null
+  serverCodeError.value = t('grades.form.duplicateCode')
+}
+
+async function confirmRestore(): Promise<void> {
+  const target = restoreTarget.value
+  if (!target || restoring.value) {
+    return
+  }
+  restoring.value = true
+
+  try {
+    const restored = await restoreGrade({
+      path: {
+        study_year_code: props.studyYearCode,
+        grade_code: target.code
+      }
+    })
+
+    toast.add({
+      title: t('grades.form.restorePrompt.successTitle'),
+      description: t('grades.form.restorePrompt.success', {
+        name: restored.name
+      }),
+      color: 'success'
+    })
+
+    restoreTarget.value = null
+    open.value = false
+    emit('saved')
+  } catch (error) {
+    const status = errorStatus(error)
+    let description: string | undefined
+    if (status === NOT_FOUND_STATUS) {
+      description = t('grades.form.restorePrompt.notFound')
+    } else if (status === CONFLICT_STATUS) {
+      description = t('grades.form.restorePrompt.readonly')
+    }
+
+    toast.add({
+      title: t('grades.form.restorePrompt.error'),
+      description,
+      color: 'error'
+    })
+  } finally {
+    restoring.value = false
+  }
 }
 
 async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
@@ -249,7 +326,19 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
     emit('saved')
   } catch (error) {
     const status = errorStatus(error)
-    const detail = errorDetail(error)
+    const detail = errorField(error, 'detail')
+
+    if (
+      !isEdit.value
+      && status === CONFLICT_STATUS
+      && detail === GRADE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL
+    ) {
+      restoreTarget.value = {
+        code: composeGradeCode(props.studyYearCode, event.data.code),
+        gradeName: errorField(error, 'grade_name') ?? ''
+      }
+      return
+    }
 
     if (!isEdit.value && status === CONFLICT_STATUS && detail !== 'study_year_readonly') {
       serverCodeError.value = t('grades.form.duplicateCode')
@@ -285,12 +374,38 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
 <template>
   <UModal
     v-model:open="open"
-    :title="title"
-    :description="description"
+    :title="modalTitle"
+    :description="modalDescription"
+    :dismissible="!submitting && !restoring"
+    :close="!submitting && !restoring"
     :ui="{ description: 'mt-0.5 text-muted text-sm' }"
   >
     <template #body>
-      <div class="space-y-4">
+      <div
+        v-if="restoreTarget"
+        class="space-y-3"
+      >
+        <i18n-t
+          keypath="grades.form.restorePrompt.description"
+          tag="p"
+          class="text-sm text-default"
+        >
+          <template #code>
+            <span class="font-semibold">{{ restoreTarget.code }}</span>
+          </template>
+          <template #name>
+            <span class="font-semibold">{{ restoreTarget.gradeName }}</span>
+          </template>
+        </i18n-t>
+        <p class="text-sm text-muted">
+          {{ t('grades.form.restorePrompt.asIs') }}
+        </p>
+      </div>
+
+      <div
+        v-else
+        class="space-y-4"
+      >
         <UForm
           ref="formRef"
           :schema="schema"
@@ -392,7 +507,31 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div
+        v-if="restoreTarget"
+        class="flex w-full justify-end gap-2"
+      >
+        <UButton
+          :label="t('grades.form.restorePrompt.cancel')"
+          color="neutral"
+          variant="subtle"
+          :disabled="restoring"
+          @click="cancelRestore"
+        />
+        <UButton
+          :label="t('grades.form.restorePrompt.confirm')"
+          color="primary"
+          variant="solid"
+          :loading="restoring"
+          :disabled="restoring"
+          @click="confirmRestore"
+        />
+      </div>
+
+      <div
+        v-else
+        class="flex w-full justify-end gap-2"
+      >
         <UButton
           :label="t('grades.form.cancel')"
           color="neutral"

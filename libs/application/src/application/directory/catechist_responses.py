@@ -14,6 +14,8 @@ class CatechistResponse(BaseModel):
     id: uuid.UUID
     code: str
     full_name: str
+    title_name: str | None
+    saint_name: str | None
     is_active: bool
 
     @classmethod
@@ -23,5 +25,7 @@ class CatechistResponse(BaseModel):
             id=view.id,
             code=view.code,
             full_name=view.full_name,
+            title_name=view.title_name,
+            saint_name=view.saint_name,
             is_active=view.is_active,
         )

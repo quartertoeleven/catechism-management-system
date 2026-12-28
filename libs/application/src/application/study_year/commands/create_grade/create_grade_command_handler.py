@@ -9,6 +9,8 @@ from domain.master_data import StudyYearNotFoundError, StudyYearRepository
 from domain.study_year import (
     Grade,
     GradeCatechistNotFoundError,
+    GradeCodeAlreadyExistsError,
+    GradeCodeExistsAsSoftDeletedError,
     GradeRepository,
     compose_grade_code,
 )
@@ -80,6 +82,18 @@ class CreateGradeCommandHandler(
         )
 
         async with self._unit_of_work:
+            existing = await self._grades.get_by_code_including_deleted(code)
+            if existing is not None:
+                if (
+                    existing.is_deleted
+                    and existing.study_year_id == study_year.id
+                ):
+                    raise GradeCodeExistsAsSoftDeletedError(
+                        code=code,
+                        grade_name=existing.name,
+                    )
+                raise GradeCodeAlreadyExistsError(code)
+
             await self._grades.add(grade)
             await self._unit_of_work.commit()
 

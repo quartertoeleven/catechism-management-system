@@ -32,11 +32,13 @@ class DeleteScheduleActivityTypeCommandHandler(
     async def handle(self, request: DeleteScheduleActivityTypeCommand) -> None:
         """Delete an existing activity type unless it is a system type."""
         async with self._unit_of_work:
-            existing = await self._activity_types.get(request.activity_type_id)
+            existing = await self._activity_types.get_by_code(
+                request.activity_type_code
+            )
             if existing is None:
-                raise ScheduleActivityTypeNotFoundError(request.activity_type_id)
+                raise ScheduleActivityTypeNotFoundError(request.activity_type_code)
             if existing.is_system:
-                raise ScheduleActivityTypeSystemError(request.activity_type_id)
+                raise ScheduleActivityTypeSystemError(request.activity_type_code)
 
             deleted = existing.delete(actor_code=self._actor.code)
             await self._activity_types.delete(deleted)

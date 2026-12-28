@@ -1,7 +1,5 @@
 """Command updating a schedule activity type."""
 
-import uuid
-
 from cqrs import Request, Response
 
 from application.master_data.schedule_activity_type_views import (
@@ -20,6 +18,6 @@ class UpdateScheduleActivityTypeCommand(
 ):
     """Ask to update an existing schedule activity type."""
 
-    activity_type_id: uuid.UUID
+    activity_type_code: str
     name: str
     color: str | None = None

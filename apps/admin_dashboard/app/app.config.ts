@@ -3,6 +3,11 @@ export default defineAppConfig({
     colors: {
       primary: 'blue',
       neutral: 'zinc'
+    },
+    button: {
+      slots: {
+        base: (defaults: string) => [defaults, 'cursor-pointer']
+      }
     }
   }
 })

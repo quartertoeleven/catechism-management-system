@@ -9,6 +9,10 @@ export const GRADE_CODE_SEPARATOR = '-'
 
 export const SELECTED_GRADE_CODE_KEY = 'cms.selected-grade-code'
 
+export function composeGradeCode(studyYearCode: string, suffix: string): string {
+  return `${studyYearCode}${GRADE_CODE_SEPARATOR}${suffix}`
+}
+
 export function gradeCodeSuffixMaxLength(studyYearCode: string): number {
   return Math.max(
     0,

@@ -43,7 +43,7 @@ async function onSubmit(): Promise<void> {
 
   try {
     await deleteStudyYear({
-      path: { study_year_id: studyYear.id }
+      path: { study_year_code: studyYear.code }
     })
 
     toast.add({

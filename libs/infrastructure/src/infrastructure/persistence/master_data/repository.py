@@ -6,6 +6,7 @@ import uuid
 
 from domain.master_data.errors import (
     ScheduleActivityTypeCodeAlreadyExistsError,
+    ScheduleActivityTypeCodeExistsAsSoftDeletedError,
     ScheduleActivityTypeNotFoundError,
 )
 from domain.master_data.schedule_activity_type import (
@@ -51,6 +52,18 @@ class SqlAlchemyScheduleActivityTypeRepository:
             return None
         return _to_entity(row)
 
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> ScheduleActivityTypeEntity | None:
+        """Return the activity type with the given code, including deleted rows."""
+        row = await self._session.scalar(
+            select(ScheduleActivityType).where(ScheduleActivityType.code == code)
+        )
+        if row is None:
+            return None
+        return _to_entity(row)
+
     async def list(
         self,
         *,
@@ -87,6 +100,12 @@ class SqlAlchemyScheduleActivityTypeRepository:
                 self._session.add(row)
                 await self._session.flush()
         except IntegrityError as error:
+            existing = await self.get_by_code_including_deleted(entity.code)
+            if existing is not None and existing.is_deleted:
+                raise ScheduleActivityTypeCodeExistsAsSoftDeletedError(
+                    code=entity.code,
+                    activity_type_name=existing.name,
+                ) from error
             raise ScheduleActivityTypeCodeAlreadyExistsError(entity.code) from error
 
     async def update(self, entity: ScheduleActivityTypeEntity) -> None:

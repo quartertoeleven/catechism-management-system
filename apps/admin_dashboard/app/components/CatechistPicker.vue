@@ -3,17 +3,22 @@ import {
   listCatechists,
   type CatechistListResponse
 } from '~/generated-client'
+import { catechistLabel } from '~/utils/catechist'
 
 interface SelectedCatechistSeed {
   id: string
   code?: string | null
   full_name?: string | null
+  title_name?: string | null
+  saint_name?: string | null
 }
 
 interface SelectedCatechistDetails {
   id: string
   code: string | null
   full_name: string | null
+  title_name: string | null
+  saint_name: string | null
 }
 
 interface CatechistOption {
@@ -21,6 +26,8 @@ interface CatechistOption {
   value: string
   code: string
   full_name: string
+  title_name: string | null
+  saint_name: string | null
 }
 
 const SEARCH_DEBOUNCE_MS = 250
@@ -68,7 +75,7 @@ const selectedLabel = computed(() => {
     return undefined
   }
   if (selected.code && selected.full_name) {
-    return catechistLabel(selected.full_name, selected.code)
+    return catechistLabel(selected)
   }
   return selected.full_name ?? selected.code ?? undefined
 })
@@ -77,16 +84,14 @@ const displayedItems = computed(
   () => loading.value ? [] : searchItems.value
 )
 
-function catechistLabel(fullName: string, code: string): string {
-  return `${fullName} (${code})`
-}
-
 function toOption(catechist: CatechistResponse): CatechistOption {
   return {
-    label: catechistLabel(catechist.full_name, catechist.code),
+    label: catechistLabel(catechist),
     value: catechist.id,
     code: catechist.code,
-    full_name: catechist.full_name
+    full_name: catechist.full_name,
+    title_name: catechist.title_name,
+    saint_name: catechist.saint_name
   }
 }
 
@@ -121,7 +126,9 @@ function knownSelectedDetails(id: string): SelectedCatechistDetails | null {
     return {
       id: option.value,
       code: option.code,
-      full_name: option.full_name
+      full_name: option.full_name,
+      title_name: option.title_name,
+      saint_name: option.saint_name
     }
   }
   const seed = props.selectedCatechist
@@ -129,7 +136,9 @@ function knownSelectedDetails(id: string): SelectedCatechistDetails | null {
     return {
       id,
       code: seed.code ?? null,
-      full_name: seed.full_name ?? null
+      full_name: seed.full_name ?? null,
+      title_name: seed.title_name ?? null,
+      saint_name: seed.saint_name ?? null
     }
   }
   return null
@@ -156,7 +165,9 @@ async function hydrateSelected(id: string): Promise<void> {
     selectedDetails.value = {
       id: catechist.id,
       code: catechist.code,
-      full_name: catechist.full_name
+      full_name: catechist.full_name,
+      title_name: catechist.title_name,
+      saint_name: catechist.saint_name
     }
   } catch {
     if (requestId === hydrationRequestId) {
@@ -175,7 +186,7 @@ function ensureHydrated(): void {
     cancelHydration()
     return
   }
-  if (selected.code && selected.full_name) {
+  if (selected.code && selected.full_name && selected.title_name) {
     cancelHydration()
     return
   }
@@ -198,14 +209,16 @@ function syncModelSelection(id: string | null): void {
   selectedDetails.value = knownSelectedDetails(id) ?? {
     id,
     code: null,
-    full_name: null
+    full_name: null,
+    title_name: null,
+    saint_name: null
   }
   ensureHydrated()
 }
 
 function updateSelectedFromSearchResults(): void {
   const selected = selectedDetails.value
-  if (!selected || (selected.code && selected.full_name)) {
+  if (!selected || (selected.code && selected.full_name && selected.title_name)) {
     return
   }
   const option = searchItems.value.find(item => item.value === selected.id)
@@ -215,7 +228,9 @@ function updateSelectedFromSearchResults(): void {
   selectedDetails.value = {
     id: option.value,
     code: option.code,
-    full_name: option.full_name
+    full_name: option.full_name,
+    title_name: option.title_name,
+    saint_name: option.saint_name
   }
   ensureHydrated()
 }
@@ -272,7 +287,9 @@ function applySelectedCatechist(seed: SelectedCatechistSeed | null): void {
   selectedDetails.value = {
     id: seed.id,
     code: seed.code ?? current?.code ?? null,
-    full_name: seed.full_name ?? current?.full_name ?? null
+    full_name: seed.full_name ?? current?.full_name ?? null,
+    title_name: seed.title_name ?? current?.title_name ?? null,
+    saint_name: seed.saint_name ?? current?.saint_name ?? null
   }
   ensureHydrated()
 }

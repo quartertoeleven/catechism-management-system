@@ -30,9 +30,9 @@ class GetStudyYearQueryHandler(
         request: GetStudyYearQuery,
     ) -> GetStudyYearResult:
         """Return the study year or report it as missing."""
-        row = await self._study_years.get(request.study_year_id)
+        row = await self._study_years.get_by_code(request.study_year_code)
         if row is None:
-            raise StudyYearNotFoundError(request.study_year_id)
+            raise StudyYearNotFoundError(request.study_year_code)
 
         names = await resolve_actor_names(
             self._catechists,

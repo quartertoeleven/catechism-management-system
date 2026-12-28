@@ -28,17 +28,17 @@ const { data, status, error, refresh } = useAsyncData(
 const rows = computed(() => data.value?.items ?? [])
 
 const formOpen = ref(false)
-const selectedTypeId = ref<string | null>(null)
+const selectedTypeCode = ref<string | null>(null)
 const deleteOpen = ref(false)
 const deleteTarget = ref<ScheduleActivityTypeResponse | null>(null)
 
 function openCreate(): void {
-  selectedTypeId.value = null
+  selectedTypeCode.value = null
   formOpen.value = true
 }
 
-function openEdit(activityTypeId: string): void {
-  selectedTypeId.value = activityTypeId
+function openEdit(activityTypeCode: string): void {
+  selectedTypeCode.value = activityTypeCode
   formOpen.value = true
 }
 
@@ -106,7 +106,7 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
           'variant': 'ghost',
           'size': 'sm',
           'aria-label': t('scheduleActivityTypes.actions.edit'),
-          'onClick': () => openEdit(row.original.id)
+          'onClick': () => openEdit(row.original.code)
         })
       ),
       ...(row.original.is_system
@@ -143,7 +143,7 @@ const columns: TableColumn<ScheduleActivityTypeResponse>[] = [
           />
           <MasterDataScheduleActivityTypeFormDialog
             v-model:open="formOpen"
-            :activity-type-id="selectedTypeId"
+            :activity-type-code="selectedTypeCode"
             @saved="refresh()"
           />
           <MasterDataScheduleActivityTypeDeleteDialog

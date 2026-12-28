@@ -8,6 +8,10 @@ from typing import Final
 CODE_ALREADY_EXISTS_MESSAGE: Final[str] = (
     "Schedule activity type code {code!r} already exists."
 )
+CODE_EXISTS_AS_SOFT_DELETED_MESSAGE: Final[str] = (
+    "Schedule activity type code {code!r} already exists as soft-deleted "
+    "activity type {activity_type_name!r}."
+)
 NOT_FOUND_MESSAGE: Final[str] = (
     "Schedule activity type {activity_type_id!s} does not exist."
 )
@@ -17,6 +21,10 @@ SYSTEM_TYPE_MESSAGE: Final[str] = (
 )
 STUDY_YEAR_CODE_ALREADY_EXISTS_MESSAGE: Final[str] = (
     "Study year code {code!r} already exists."
+)
+STUDY_YEAR_CODE_EXISTS_AS_SOFT_DELETED_MESSAGE: Final[str] = (
+    "Study year code {code!r} already exists as soft-deleted study year "
+    "{study_year_name!r}."
 )
 STUDY_YEAR_NOT_FOUND_MESSAGE: Final[str] = (
     "Study year {study_year_id!s} does not exist."
@@ -40,10 +48,24 @@ class ScheduleActivityTypeCodeAlreadyExistsError(Exception):
         self.code = code
 
 
+class ScheduleActivityTypeCodeExistsAsSoftDeletedError(Exception):
+    """Raised when creating an activity type whose code belongs to a deleted one."""
+
+    def __init__(self, *, code: str, activity_type_name: str) -> None:
+        super().__init__(
+            CODE_EXISTS_AS_SOFT_DELETED_MESSAGE.format(
+                code=code,
+                activity_type_name=activity_type_name,
+            )
+        )
+        self.code = code
+        self.activity_type_name = activity_type_name
+
+
 class ScheduleActivityTypeNotFoundError(Exception):
     """Raised when the requested activity type does not exist."""
 
-    def __init__(self, activity_type_id: uuid.UUID) -> None:
+    def __init__(self, activity_type_id: uuid.UUID | str) -> None:
         super().__init__(NOT_FOUND_MESSAGE.format(activity_type_id=activity_type_id))
         self.activity_type_id = activity_type_id
 
@@ -51,7 +73,7 @@ class ScheduleActivityTypeNotFoundError(Exception):
 class ScheduleActivityTypeSystemError(Exception):
     """Raised when deleting a system activity type is attempted."""
 
-    def __init__(self, activity_type_id: uuid.UUID) -> None:
+    def __init__(self, activity_type_id: uuid.UUID | str) -> None:
         super().__init__(SYSTEM_TYPE_MESSAGE.format(activity_type_id=activity_type_id))
         self.activity_type_id = activity_type_id
 
@@ -62,6 +84,20 @@ class StudyYearCodeAlreadyExistsError(Exception):
     def __init__(self, code: str) -> None:
         super().__init__(STUDY_YEAR_CODE_ALREADY_EXISTS_MESSAGE.format(code=code))
         self.code = code
+
+
+class StudyYearCodeExistsAsSoftDeletedError(Exception):
+    """Raised when creating a study year whose code belongs to a deleted year."""
+
+    def __init__(self, *, code: str, study_year_name: str) -> None:
+        super().__init__(
+            STUDY_YEAR_CODE_EXISTS_AS_SOFT_DELETED_MESSAGE.format(
+                code=code,
+                study_year_name=study_year_name,
+            )
+        )
+        self.code = code
+        self.study_year_name = study_year_name
 
 
 class StudyYearNotFoundError(Exception):

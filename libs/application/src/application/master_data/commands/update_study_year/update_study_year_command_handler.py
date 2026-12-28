@@ -36,9 +36,9 @@ class UpdateStudyYearCommandHandler(
     ) -> UpdateStudyYearResult:
         """Update an existing study year or report it as missing."""
         async with self._unit_of_work:
-            existing = await self._study_years.get(request.study_year_id)
+            existing = await self._study_years.get_by_code(request.study_year_code)
             if existing is None:
-                raise StudyYearNotFoundError(request.study_year_id)
+                raise StudyYearNotFoundError(request.study_year_code)
 
             updated = existing.update_details(
                 name=request.name,

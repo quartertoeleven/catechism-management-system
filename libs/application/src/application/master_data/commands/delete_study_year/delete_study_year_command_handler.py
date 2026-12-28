@@ -31,9 +31,9 @@ class DeleteStudyYearCommandHandler(
     async def handle(self, request: DeleteStudyYearCommand) -> None:
         """Delete an existing study year unless it is locked."""
         async with self._unit_of_work:
-            existing = await self._study_years.get(request.study_year_id)
+            existing = await self._study_years.get_by_code(request.study_year_code)
             if existing is None:
-                raise StudyYearNotFoundError(request.study_year_id)
+                raise StudyYearNotFoundError(request.study_year_code)
             existing.ensure_can_be_deleted()
 
             deleted = existing.delete(actor_code=self._actor.code)

@@ -27,7 +27,14 @@ class GradeRepository(Protocol):
         ...
 
     async def get_by_code(self, grade_code: str) -> Grade | None:
-        """Return the grade with the given code, if any."""
+        """Return the active grade with the given code, if any."""
+        ...
+
+    async def get_by_code_including_deleted(
+        self,
+        grade_code: str,
+    ) -> Grade | None:
+        """Return the grade with the given code, including soft-deleted ones."""
         ...
 
     async def update(self, entity: Grade) -> None:
@@ -36,4 +43,8 @@ class GradeRepository(Protocol):
 
     async def delete(self, entity: Grade) -> None:
         """Soft-delete an existing grade."""
+        ...
+
+    async def restore(self, entity: Grade) -> None:
+        """Clear the soft-delete marker of a grade."""
         ...

@@ -10,7 +10,7 @@ import {
 
 const props = defineProps<{
   studyYearCode: string
-  gradeId: string
+  gradeCode: string
   schedule: GradeScheduleResponse | null
 }>()
 
@@ -53,7 +53,7 @@ async function onSubmit(): Promise<void> {
     await deleteGradeSchedule({
       path: {
         study_year_code: props.studyYearCode,
-        grade_id: props.gradeId,
+        grade_code: props.gradeCode,
         schedule_id: schedule.id
       }
     })

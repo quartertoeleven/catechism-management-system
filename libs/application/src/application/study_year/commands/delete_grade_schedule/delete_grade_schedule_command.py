@@ -9,5 +9,5 @@ class DeleteGradeScheduleCommand(Request[None]):
     """Ask to delete an existing grade schedule in a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_id: uuid.UUID

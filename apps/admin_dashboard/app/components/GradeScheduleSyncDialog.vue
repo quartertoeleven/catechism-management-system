@@ -10,7 +10,7 @@ import { scheduleColorValue } from '~/utils/general-schedule'
 
 const props = defineProps<{
   studyYearCode: string
-  gradeId: string
+  gradeCode: string
 }>()
 
 const emit = defineEmits<{
@@ -166,7 +166,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
     const result = await syncGradeSchedules({
       path: {
         study_year_code: props.studyYearCode,
-        grade_id: props.gradeId
+        grade_code: props.gradeCode
       },
       body: {
         date_from: dateFrom,

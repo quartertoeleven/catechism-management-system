@@ -17,5 +17,5 @@ class GetGradeScheduleQuery(Request[GetGradeScheduleResult]):
     """Ask for a single grade schedule in a grade of a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_id: uuid.UUID

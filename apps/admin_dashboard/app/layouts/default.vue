@@ -4,8 +4,13 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const route = useRoute()
 const toast = useToast()
 const { t } = useI18n()
+const { selectedGradeCode } = useSelectedGrade()
 
 const open = ref(false)
+
+const gradeSchedulesPath = computed(() => selectedGradeCode.value
+  ? `/grades/${selectedGradeCode.value}/schedules`
+  : '/grades/schedules')
 
 const links = computed<NavigationMenuItem[][]>(() => [[{
   label: t('navigation.groups.deprecated'),
@@ -65,30 +70,32 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
     }
   }]
 }], [{
-  label: t('navigation.items.grades'),
-  icon: 'i-lucide-layers',
-  to: '/grades',
+  label: t('navigation.groups.studyYear'),
+  type: 'label'
+}, {
+  label: t('navigation.items.generalSchedules'),
+  icon: 'i-lucide-calendar-days',
+  to: '/study-year/general-schedules',
   onSelect: () => {
     open.value = false
   }
 }, {
-  label: t('navigation.items.schedules'),
-  icon: 'i-lucide-calendar-days',
-  type: 'trigger',
-  defaultOpen: true,
-  children: [{
-    label: t('navigation.items.generalSchedule'),
-    to: '/general-schedule',
-    onSelect: () => {
-      open.value = false
-    }
-  }, {
-    label: t('navigation.items.gradeSchedule'),
-    to: '/grade-schedules',
-    onSelect: () => {
-      open.value = false
-    }
-  }]
+  label: t('navigation.items.gradesList'),
+  icon: 'i-lucide-layers',
+  to: '/study-year/grades',
+  onSelect: () => {
+    open.value = false
+  }
+}, {
+  label: t('navigation.groups.grade'),
+  type: 'label'
+}, {
+  label: t('navigation.items.gradeSchedules'),
+  icon: 'i-lucide-calendar-range',
+  to: gradeSchedulesPath.value,
+  onSelect: () => {
+    open.value = false
+  }
 }], [{
   label: t('navigation.groups.admin'),
   type: 'label'

@@ -69,9 +69,9 @@ class BulkUpdateGradeScheduleTimesCommandHandler(
             raise StudyYearNotFoundError(request.study_year_code)
         study_year.ensure_can_be_modified()
 
-        grade = await self._grades.get(request.grade_id)
+        grade = await self._grades.get_by_code(request.grade_code)
         if grade is None or grade.study_year_id != study_year.id:
-            raise GradeNotFoundError(request.grade_id)
+            raise GradeNotFoundError(request.grade_code)
 
         activity_type = await self._activity_types.get(
             request.schedule_activity_type_id

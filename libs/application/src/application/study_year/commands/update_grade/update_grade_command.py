@@ -17,7 +17,7 @@ class UpdateGradeCommand(Request[UpdateGradeResult]):
     """Ask to update an existing grade in a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     name: str
     leader_catechist_id: uuid.UUID
     vice_leader_catechist_id: uuid.UUID

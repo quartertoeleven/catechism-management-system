@@ -19,7 +19,7 @@ class SyncGradeSchedulesCommand(
     """Ask to sync grade schedules from general schedules for a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_activity_type_ids: list[uuid.UUID]
     date_from: date | None = None
     date_to: date | None = None

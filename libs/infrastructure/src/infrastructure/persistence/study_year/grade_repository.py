@@ -72,6 +72,17 @@ class SqlAlchemyGradeRepository:
             return None
         return _to_entity(row)
 
+    async def get_by_code(self, grade_code: str) -> GradeEntity | None:
+        """Return the grade with the given code, if any."""
+        statement = select(Grade).where(
+            Grade.code == grade_code,
+            Grade.is_deleted.is_(False),
+        )
+        row = await self._session.scalar(statement)
+        if row is None:
+            return None
+        return _to_entity(row)
+
     async def update(self, entity: GradeEntity) -> None:
         """Persist changes made to an existing grade."""
         row = await self._load(entity.id)

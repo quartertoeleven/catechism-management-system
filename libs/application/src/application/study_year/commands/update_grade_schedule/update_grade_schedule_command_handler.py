@@ -64,9 +64,9 @@ class UpdateGradeScheduleCommandHandler(
             raise StudyYearNotFoundError(request.study_year_code)
         study_year.ensure_can_be_modified()
 
-        grade = await self._grades.get(request.grade_id)
+        grade = await self._grades.get_by_code(request.grade_code)
         if grade is None or grade.study_year_id != study_year.id:
-            raise GradeNotFoundError(request.grade_id)
+            raise GradeNotFoundError(request.grade_code)
 
         async with self._unit_of_work:
             existing = await self._grade_schedules.get(request.schedule_id)

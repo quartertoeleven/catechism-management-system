@@ -209,7 +209,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
       const updated = await updateGrade({
         path: {
           study_year_code: props.studyYearCode,
-          grade_id: props.grade.id
+          grade_code: props.grade.code
         },
         body: {
           name: event.data.name,

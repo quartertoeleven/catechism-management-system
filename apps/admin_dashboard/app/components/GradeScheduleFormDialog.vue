@@ -28,7 +28,7 @@ import {
 
 const props = defineProps<{
   studyYearCode: string
-  gradeId: string
+  gradeCode: string
   schedule: GradeScheduleResponse | null
 }>()
 
@@ -342,7 +342,7 @@ async function loadSchedule(): Promise<void> {
     const result = await getGradeSchedule({
       path: {
         study_year_code: props.studyYearCode,
-        grade_id: props.gradeId,
+        grade_code: props.gradeCode,
         schedule_id: schedule.id
       }
     })
@@ -416,7 +416,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
       ? await updateGradeSchedule({
           path: {
             study_year_code: props.studyYearCode,
-            grade_id: props.gradeId,
+            grade_code: props.gradeCode,
             schedule_id: currentSchedule.value.id
           },
           body
@@ -424,7 +424,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
       : await createGradeSchedule({
           path: {
             study_year_code: props.studyYearCode,
-            grade_id: props.gradeId
+            grade_code: props.gradeCode
           },
           body
         })

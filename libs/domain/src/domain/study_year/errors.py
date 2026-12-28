@@ -87,9 +87,9 @@ class GradeCodeAlreadyExistsError(Exception):
 class GradeNotFoundError(Exception):
     """Raised when the requested grade does not exist."""
 
-    def __init__(self, grade_id: uuid.UUID) -> None:
-        super().__init__(GRADE_NOT_FOUND_MESSAGE.format(grade_id=grade_id))
-        self.grade_id = grade_id
+    def __init__(self, grade_code: str) -> None:
+        super().__init__(GRADE_NOT_FOUND_MESSAGE.format(grade_id=grade_code))
+        self.grade_code = grade_code
 
 
 class GradeCodeTooLongError(Exception):

@@ -56,6 +56,7 @@ interface GradeScheduleRow {
 
 const { t } = useI18n()
 const { selectedCode, isInitialized } = useSelectedStudyYear()
+const { selectedGradeCode, setSelectedGradeCode } = useSelectedGrade()
 
 const UButton = resolveComponent('UButton')
 const UTooltip = resolveComponent('UTooltip')
@@ -93,10 +94,9 @@ const splitMenuItems = computed<DropdownMenuItem[]>(() => [
 const gradesData = ref<GradesPageData>({ studyYear: null, items: [] })
 const gradesStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 const gradesError = ref<Error | null>(null)
-const selectedGradeId = ref<string | undefined>(undefined)
 
 const selectedGrade = computed(() => gradesData.value.items
-  .find(grade => grade.id === selectedGradeId.value) ?? null)
+  .find(grade => grade.code === selectedGradeCode.value) ?? null)
 
 const scheduleItems = ref<GradeScheduleResponse[]>([])
 const scheduleStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
@@ -140,14 +140,6 @@ const filteredScheduleItems = computed(() => {
   })
 })
 
-const gradeItems = computed(() => gradesData.value.items.map(grade => ({
-  label: t('gradeSchedules.gradePicker.optionLabel', {
-    name: grade.name,
-    code: grade.code
-  }),
-  value: grade.id
-})))
-
 const canModify = computed(() => gradesData.value.studyYear != null
   && !gradesData.value.studyYear.is_readonly)
 
@@ -185,7 +177,7 @@ async function loadSchedules(): Promise<void> {
     const result = await listGradeSchedules({
       path: {
         study_year_code: selectedCode.value,
-        grade_id: grade.id
+        grade_code: grade.code
       }
     })
     if (requestId !== schedulesRequestId) {
@@ -209,7 +201,6 @@ async function loadGrades(): Promise<void> {
     gradesData.value = { studyYear: null, items: [] }
     gradesStatus.value = 'idle'
     gradesError.value = null
-    selectedGradeId.value = undefined
     clearSchedules()
     return
   }
@@ -230,9 +221,9 @@ async function loadGrades(): Promise<void> {
       items: result.items
     }
     gradesStatus.value = 'success'
-    if (selectedGradeId.value
-      && !result.items.some(grade => grade.id === selectedGradeId.value)) {
-      selectedGradeId.value = undefined
+    if (selectedGradeCode.value
+      && !result.items.some(grade => grade.code === selectedGradeCode.value)) {
+      setSelectedGradeCode(null)
     }
   } catch (err) {
     if (requestId !== gradesRequestId) {
@@ -244,7 +235,6 @@ async function loadGrades(): Promise<void> {
 }
 
 watch([isInitialized, selectedCode], () => {
-  selectedGradeId.value = undefined
   clearSchedules()
   void loadGrades()
 }, { immediate: true })
@@ -259,15 +249,14 @@ watch(selectedGrade, (grade) => {
   void loadSchedules()
 })
 
-function onGradeSelect(value: string | undefined): void {
-  selectedGradeId.value = value ?? undefined
+watch(selectedGradeCode, () => {
   selectedSchedule.value = null
   deleteTarget.value = null
   formOpen.value = false
   deleteDialogOpen.value = false
   syncDialogOpen.value = false
   bulkTimeDialogOpen.value = false
-}
+})
 
 function openCreate(): void {
   if (!selectedGrade.value) {
@@ -517,298 +506,235 @@ const skeletonColumnCount = computed(
 </script>
 
 <template>
-  <UDashboardPanel id="grade-schedules">
-    <template #header>
-      <UDashboardNavbar :title="t('gradeSchedules.title')">
-        <template #leading>
-          <UDashboardSidebarCollapse />
-        </template>
+  <template v-if="gradesData.studyYear && selectedGrade">
+    <GradeScheduleFormDialog
+      v-model:open="formOpen"
+      :study-year-code="gradesData.studyYear.code"
+      :grade-code="selectedGrade.code"
+      :schedule="selectedSchedule"
+      @saved="onScheduleSaved"
+    />
+    <GradeScheduleSyncDialog
+      v-model:open="syncDialogOpen"
+      :study-year-code="gradesData.studyYear.code"
+      :grade-code="selectedGrade.code"
+      @synced="loadSchedules()"
+    />
+    <GradeScheduleBulkTimeDialog
+      v-model:open="bulkTimeDialogOpen"
+      :study-year-code="gradesData.studyYear.code"
+      :grade-code="selectedGrade.code"
+      @updated="loadSchedules()"
+    />
+    <GradeScheduleDeleteDialog
+      v-model:open="deleteDialogOpen"
+      :study-year-code="gradesData.studyYear.code"
+      :grade-code="selectedGrade.code"
+      :schedule="deleteTarget"
+      @deleted="onScheduleDeleted"
+    />
+  </template>
 
-        <template #right>
-          <USelect
-            v-if="gradesData.studyYear"
-            :model-value="selectedGradeId"
-            :items="gradeItems"
-            :placeholder="t('gradeSchedules.gradePicker.placeholder')"
-            :aria-label="t('gradeSchedules.gradePicker.label')"
-            :loading="gradesStatus === 'pending'"
-            :disabled="gradesStatus === 'pending' || gradeItems.length === 0"
-            class="w-80"
-            @update:model-value="onGradeSelect"
-          >
-            <template #default>
-              <span
-                v-if="selectedGrade"
-                class="flex min-w-0 items-center gap-1.5"
-              >
-                <span class="shrink-0 font-semibold text-highlighted">
-                  {{ t('gradeSchedules.gradePicker.selectedLabel') }}
-                </span>
-                <span class="truncate">
-                  {{ t('gradeSchedules.gradePicker.optionLabel', {
-                    name: selectedGrade.name,
-                    code: selectedGrade.code
-                  }) }}
-                </span>
-              </span>
-              <span v-else class="text-dimmed">
-                {{ t('gradeSchedules.gradePicker.placeholder') }}
-              </span>
-            </template>
-          </USelect>
-          <GradeScheduleFormDialog
-            v-if="gradesData.studyYear && selectedGrade"
-            v-model:open="formOpen"
-            :study-year-code="gradesData.studyYear.code"
-            :grade-id="selectedGrade.id"
-            :schedule="selectedSchedule"
-            @saved="onScheduleSaved"
-          />
-          <GradeScheduleSyncDialog
-            v-if="gradesData.studyYear && selectedGrade"
-            v-model:open="syncDialogOpen"
-            :study-year-code="gradesData.studyYear.code"
-            :grade-id="selectedGrade.id"
-            @synced="loadSchedules()"
-          />
-          <GradeScheduleBulkTimeDialog
-            v-if="gradesData.studyYear && selectedGrade"
-            v-model:open="bulkTimeDialogOpen"
-            :study-year-code="gradesData.studyYear.code"
-            :grade-id="selectedGrade.id"
-            @updated="loadSchedules()"
-          />
-          <GradeScheduleDeleteDialog
-            v-if="gradesData.studyYear && selectedGrade"
-            v-model:open="deleteDialogOpen"
-            :study-year-code="gradesData.studyYear.code"
-            :grade-id="selectedGrade.id"
-            :schedule="deleteTarget"
-            @deleted="onScheduleDeleted"
-          />
-        </template>
-      </UDashboardNavbar>
-    </template>
-
-    <template #body>
-      <UAlert
-        v-if="gradesError"
+  <UAlert
+    v-if="gradesError"
+    color="error"
+    variant="subtle"
+    :title="t('gradeSchedules.gradesError')"
+    :description="gradesError.message"
+    class="mb-4"
+  >
+    <template #actions>
+      <UButton
         color="error"
-        variant="subtle"
-        :title="t('gradeSchedules.gradesError')"
-        :description="gradesError.message"
-        class="mb-4"
-      >
-        <template #actions>
-          <UButton
-            color="error"
-            variant="outline"
-            :label="t('gradeSchedules.retry')"
-            @click="loadGrades()"
-          />
-        </template>
-      </UAlert>
-
-      <UAlert
-        v-else-if="!isAwaitingSelection && gradesStatus === 'success' && !gradesData.studyYear"
-        color="warning"
-        variant="subtle"
-        :title="t('gradeSchedules.noCurrentStudyYear')"
+        variant="outline"
+        :label="t('gradeSchedules.retry')"
+        @click="loadGrades()"
       />
+    </template>
+  </UAlert>
 
-      <div
-        v-else-if="isLoadingGrades"
-        class="space-y-2"
-        :aria-label="t('gradeSchedules.loading')"
-      >
-        <div
-          class="grid gap-4 px-3 py-2"
-          :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
-        >
-          <USkeleton
-            v-for="column in skeletonColumnCount"
-            :key="`header-${column}`"
-            class="h-4 w-full"
-          />
-        </div>
-        <div
-          v-for="row in 10"
-          :key="`row-${row}`"
-          class="grid gap-4 border-t border-default px-3 py-2"
-          :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
-        >
-          <USkeleton
-            v-for="column in skeletonColumnCount"
-            :key="`cell-${row}-${column}`"
-            class="h-7 w-full"
-          />
-        </div>
-      </div>
+  <UAlert
+    v-else-if="!isAwaitingSelection && gradesStatus === 'success' && !gradesData.studyYear"
+    color="warning"
+    variant="subtle"
+    :title="t('gradeSchedules.noCurrentStudyYear')"
+  />
 
-      <template v-else-if="gradesData.studyYear">
-        <div
-          v-if="selectedGrade"
-          class="flex flex-wrap items-center gap-3"
+  <div
+    v-else-if="isLoadingGrades"
+    class="space-y-2"
+    :aria-label="t('gradeSchedules.loading')"
+  >
+    <div
+      class="grid gap-4 px-3 py-2"
+      :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
+    >
+      <USkeleton
+        v-for="column in skeletonColumnCount"
+        :key="`header-${column}`"
+        class="h-4 w-full"
+      />
+    </div>
+    <div
+      v-for="row in 10"
+      :key="`row-${row}`"
+      class="grid gap-4 border-t border-default px-3 py-2"
+      :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
+    >
+      <USkeleton
+        v-for="column in skeletonColumnCount"
+        :key="`cell-${row}-${column}`"
+        class="h-7 w-full"
+      />
+    </div>
+  </div>
+
+  <template v-else-if="gradesData.studyYear">
+    <div
+      v-if="selectedGrade"
+      class="flex flex-wrap items-center gap-3"
+    >
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+        <UInput
+          v-model="searchQuery"
+          icon="i-lucide-search"
+          :placeholder="t('gradeSchedules.filters.namePlaceholder')"
+          :aria-label="t('gradeSchedules.filters.nameLabel')"
+          class="min-w-0 flex-1"
+        />
+        <USelectMenu
+          v-model="selectedActivityTypeId"
+          :items="activityTypeFilterItems"
+          value-key="value"
+          :placeholder="t('gradeSchedules.filters.activityTypePlaceholder')"
+          :clear="true"
+          :aria-label="t('gradeSchedules.filters.activityTypeLabel')"
+          class="w-full shrink-0 sm:w-56"
         >
-          <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-            <UInput
-              v-model="searchQuery"
-              icon="i-lucide-search"
-              :placeholder="t('gradeSchedules.filters.namePlaceholder')"
-              :aria-label="t('gradeSchedules.filters.nameLabel')"
-              class="min-w-0 flex-1"
-            />
-            <USelectMenu
-              v-model="selectedActivityTypeId"
-              :items="activityTypeFilterItems"
-              value-key="value"
-              :placeholder="t('gradeSchedules.filters.activityTypePlaceholder')"
-              :clear="true"
-              :aria-label="t('gradeSchedules.filters.activityTypeLabel')"
-              class="w-full shrink-0 sm:w-56"
-            >
-              <template #item-label="{ item }">
-                <div class="flex items-center gap-2">
-                  <span
-                    class="block size-2 shrink-0 rounded-full border border-default"
-                    :style="{ backgroundColor: item.color }"
-                  />
-                  <span class="truncate">{{ item.label }}</span>
-                </div>
-              </template>
-            </USelectMenu>
-          </div>
-          <div
-            v-if="canModify"
-            class="flex shrink-0 items-center"
-          >
-            <UButton
-              :label="t('gradeSchedules.add')"
-              icon="i-lucide-plus"
-              class="rounded-r-none"
-              @click="openCreate"
-            />
-            <UDropdownMenu
-              :items="splitMenuItems"
-              :content="{ align: 'end' }"
-            >
-              <UButton
-                icon="i-lucide-chevron-down"
-                :aria-label="t('gradeSchedules.sync.menuLabel')"
-                class="rounded-l-none"
+          <template #item-label="{ item }">
+            <div class="flex items-center gap-2">
+              <span
+                class="block size-2 shrink-0 rounded-full border border-default"
+                :style="{ backgroundColor: item.color }"
               />
-            </UDropdownMenu>
-          </div>
-        </div>
-
-        <div
-          v-if="!selectedGrade"
-          class="flex flex-1 items-center justify-center"
-        >
-          <div class="flex max-w-md flex-col items-center gap-2 text-center">
-            <UIcon
-              name="i-lucide-calendar-range"
-              class="size-10 text-muted"
-            />
-            <h2 class="text-base font-semibold text-highlighted">
-              {{ t('gradeSchedules.selectGradeTitle') }}
-            </h2>
-            <p class="text-sm text-muted">
-              {{ t('gradeSchedules.selectGradeDescription') }}
-            </p>
-          </div>
-        </div>
-
-        <UAlert
-          v-else-if="scheduleError"
-          color="error"
-          variant="subtle"
-          :title="t('gradeSchedules.error')"
-          :description="scheduleError.message"
-          class="mb-4"
-        >
-          <template #actions>
-            <UButton
-              color="error"
-              variant="outline"
-              :label="t('gradeSchedules.retry')"
-              @click="loadSchedules()"
-            />
-          </template>
-        </UAlert>
-
-        <div
-          v-else-if="scheduleStatus === 'idle' || scheduleStatus === 'pending'"
-          class="space-y-2"
-          :aria-label="t('gradeSchedules.loading')"
-        >
-          <div
-            class="grid gap-4 px-3 py-2"
-            :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
-          >
-            <USkeleton
-              v-for="column in skeletonColumnCount"
-              :key="`schedule-header-${column}`"
-              class="h-4 w-full"
-            />
-          </div>
-          <div
-            v-for="row in 10"
-            :key="`schedule-row-${row}`"
-            class="grid gap-4 border-t border-default px-3 py-2"
-            :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
-          >
-            <USkeleton
-              v-for="column in skeletonColumnCount"
-              :key="`schedule-cell-${row}-${column}`"
-              class="h-7 w-full"
-            />
-          </div>
-        </div>
-
-        <UTable
-          v-else-if="scheduleStatus === 'success'"
-          v-model:expanded="expanded"
-          :grouping="grouping"
-          :grouping-options="groupingOptions"
-          :expanded-options="{ autoResetExpanded: false }"
-          class="shrink-0"
-          :data="rows"
-          :columns="columns"
-          :empty="t('gradeSchedules.empty')"
-          :ui="{
-            base: 'table-fixed border-separate border-spacing-0',
-            thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-            tbody: '[&>tr]:last:[&>td]:border-b-0 [&>tr:has(>td[colspan])]:hidden',
-            th: 'px-3 py-2 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-            td: 'px-3 py-2 border-b border-default',
-            separator: 'h-0'
-          }"
-        >
-          <template #group-cell="{ row }">
-            <div v-if="row.getIsGrouped()" class="flex items-center gap-2">
-              <UButton
-                color="neutral"
-                variant="outline"
-                size="xs"
-                :icon="row.getIsExpanded() ? 'i-lucide-minus' : 'i-lucide-plus'"
-                :aria-label="row.getIsExpanded() ? t('gradeSchedules.collapseMonth') : t('gradeSchedules.expandMonth')"
-                @click="row.toggleExpanded()"
-              />
-              <span class="font-semibold text-highlighted">{{ row.original.monthLabel }}</span>
+              <span class="truncate">{{ item.label }}</span>
             </div>
           </template>
-        </UTable>
-
-        <div
-          v-if="selectedGrade && scheduleStatus === 'success'"
-          class="mt-auto flex items-center gap-3 border-t border-default pt-4"
+        </USelectMenu>
+      </div>
+      <div
+        v-if="canModify"
+        class="flex shrink-0 items-center"
+      >
+        <UButton
+          :label="t('gradeSchedules.add')"
+          icon="i-lucide-plus"
+          class="rounded-r-none"
+          @click="openCreate"
+        />
+        <UDropdownMenu
+          :items="splitMenuItems"
+          :content="{ align: 'end' }"
         >
-          <div class="text-sm text-muted">
-            {{ t('common.total', { count: rows.length }) }}
-          </div>
+          <UButton
+            icon="i-lucide-chevron-down"
+            :aria-label="t('gradeSchedules.sync.menuLabel')"
+            class="rounded-l-none"
+          />
+        </UDropdownMenu>
+      </div>
+    </div>
+
+    <GradeSchedulesPlaceholder v-if="!selectedGrade" />
+
+    <UAlert
+      v-else-if="scheduleError"
+      color="error"
+      variant="subtle"
+      :title="t('gradeSchedules.error')"
+      :description="scheduleError.message"
+      class="mb-4"
+    >
+      <template #actions>
+        <UButton
+          color="error"
+          variant="outline"
+          :label="t('gradeSchedules.retry')"
+          @click="loadSchedules()"
+        />
+      </template>
+    </UAlert>
+
+    <div
+      v-else-if="scheduleStatus === 'idle' || scheduleStatus === 'pending'"
+      class="space-y-2"
+      :aria-label="t('gradeSchedules.loading')"
+    >
+      <div
+        class="grid gap-4 px-3 py-2"
+        :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
+      >
+        <USkeleton
+          v-for="column in skeletonColumnCount"
+          :key="`schedule-header-${column}`"
+          class="h-4 w-full"
+        />
+      </div>
+      <div
+        v-for="row in 10"
+        :key="`schedule-row-${row}`"
+        class="grid gap-4 border-t border-default px-3 py-2"
+        :class="skeletonColumnCount === 5 ? 'grid-cols-5' : 'grid-cols-4'"
+      >
+        <USkeleton
+          v-for="column in skeletonColumnCount"
+          :key="`schedule-cell-${row}-${column}`"
+          class="h-7 w-full"
+        />
+      </div>
+    </div>
+
+    <UTable
+      v-else-if="scheduleStatus === 'success'"
+      v-model:expanded="expanded"
+      :grouping="grouping"
+      :grouping-options="groupingOptions"
+      :expanded-options="{ autoResetExpanded: false }"
+      class="shrink-0"
+      :data="rows"
+      :columns="columns"
+      :empty="t('gradeSchedules.empty')"
+      :ui="{
+        base: 'table-fixed border-separate border-spacing-0',
+        thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+        tbody: '[&>tr]:last:[&>td]:border-b-0 [&>tr:has(>td[colspan])]:hidden',
+        th: 'px-3 py-2 first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+        td: 'px-3 py-2 border-b border-default',
+        separator: 'h-0'
+      }"
+    >
+      <template #group-cell="{ row }">
+        <div v-if="row.getIsGrouped()" class="flex items-center gap-2">
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="xs"
+            :icon="row.getIsExpanded() ? 'i-lucide-minus' : 'i-lucide-plus'"
+            :aria-label="row.getIsExpanded() ? t('gradeSchedules.collapseMonth') : t('gradeSchedules.expandMonth')"
+            @click="row.toggleExpanded()"
+          />
+          <span class="font-semibold text-highlighted">{{ row.original.monthLabel }}</span>
         </div>
       </template>
-    </template>
-  </UDashboardPanel>
+    </UTable>
+
+    <div
+      v-if="selectedGrade && scheduleStatus === 'success'"
+      class="mt-auto flex items-center gap-3 border-t border-default pt-4"
+    >
+      <div class="text-sm text-muted">
+        {{ t('common.total', { count: rows.length }) }}
+      </div>
+    </div>
+  </template>
 </template>

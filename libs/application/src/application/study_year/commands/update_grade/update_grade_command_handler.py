@@ -59,9 +59,9 @@ class UpdateGradeCommandHandler(
                 raise GradeCatechistNotFoundError(catechist_id)
 
         async with self._unit_of_work:
-            existing = await self._grades.get(request.grade_id)
+            existing = await self._grades.get_by_code(request.grade_code)
             if existing is None or existing.study_year_id != study_year.id:
-                raise GradeNotFoundError(request.grade_id)
+                raise GradeNotFoundError(request.grade_code)
 
             updated = existing.update_details(
                 name=request.name,

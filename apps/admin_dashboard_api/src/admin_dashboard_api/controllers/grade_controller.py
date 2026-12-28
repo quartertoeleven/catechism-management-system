@@ -1,6 +1,5 @@
 """Grade controller."""
 
-import uuid
 from typing import Annotated, Final
 
 from application.common.auth import Session
@@ -158,7 +157,7 @@ async def create_grade(
 
 
 @router.put(
-    "/study-years/{study_year_code}/grades/{grade_id}",
+    "/study-years/{study_year_code}/grades/{grade_code}",
     response_model=GradeResponse,
     operation_id="update_grade",
     responses={
@@ -175,7 +174,7 @@ async def create_grade(
 @inject
 async def update_grade(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     payload: UpdateGradeRequest,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -185,7 +184,7 @@ async def update_grade(
         result = await mediator.send(
             UpdateGradeCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 name=payload.name,
                 leader_catechist_id=payload.leader_catechist_id,
                 vice_leader_catechist_id=payload.vice_leader_catechist_id,
@@ -218,7 +217,7 @@ async def update_grade(
 
 
 @router.delete(
-    "/study-years/{study_year_code}/grades/{grade_id}",
+    "/study-years/{study_year_code}/grades/{grade_code}",
     status_code=status.HTTP_204_NO_CONTENT,
     operation_id="delete_grade",
     responses={
@@ -235,7 +234,7 @@ async def update_grade(
 @inject
 async def delete_grade(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
 ) -> None:
@@ -244,7 +243,7 @@ async def delete_grade(
         await mediator.send(
             DeleteGradeCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
             )
         )
     except StudyYearNotFoundError as error:

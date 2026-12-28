@@ -26,6 +26,10 @@ class GradeRepository(Protocol):
         """Return the grade with the given id, if any."""
         ...
 
+    async def get_by_code(self, grade_code: str) -> Grade | None:
+        """Return the grade with the given code, if any."""
+        ...
+
     async def update(self, entity: Grade) -> None:
         """Persist changes made to an existing grade."""
         ...

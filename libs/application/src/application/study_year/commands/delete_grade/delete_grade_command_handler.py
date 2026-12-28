@@ -36,9 +36,9 @@ class DeleteGradeCommandHandler(
         study_year.ensure_can_be_modified()
 
         async with self._unit_of_work:
-            existing = await self._grades.get(request.grade_id)
+            existing = await self._grades.get_by_code(request.grade_code)
             if existing is None or existing.study_year_id != study_year.id:
-                raise GradeNotFoundError(request.grade_id)
+                raise GradeNotFoundError(request.grade_code)
 
             deleted = existing.delete(actor_code=self._actor.code)
             await self._grades.delete(deleted)

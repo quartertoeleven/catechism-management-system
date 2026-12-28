@@ -20,7 +20,7 @@ class CreateGradeScheduleCommand(
     """Ask to create a new grade schedule for a grade in a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_activity_type_id: uuid.UUID
     name: str
     start_at: datetime

@@ -47,9 +47,9 @@ class ListGradeSchedulesQueryHandler(
         if study_year is None:
             raise StudyYearNotFoundError(request.study_year_code)
 
-        grade = await self._grades.get(request.grade_id)
+        grade = await self._grades.get_by_code(request.grade_code)
         if grade is None or grade.study_year_id != study_year.id:
-            raise GradeNotFoundError(request.grade_id)
+            raise GradeNotFoundError(request.grade_code)
 
         schedules = await self._grade_schedules.list_by_grade(
             study_year.id,

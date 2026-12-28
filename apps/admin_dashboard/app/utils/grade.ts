@@ -7,6 +7,8 @@ export const GRADE_NAME_MAX_LENGTH = 50
 export const GRADE_CODE_PATTERN = /^[A-Z0-9_]+$/
 export const GRADE_CODE_SEPARATOR = '-'
 
+export const SELECTED_GRADE_CODE_KEY = 'cms.selected-grade-code'
+
 export function gradeCodeSuffixMaxLength(studyYearCode: string): number {
   return Math.max(
     0,

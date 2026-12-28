@@ -55,7 +55,9 @@
   "navigation": {
     "groups": {
       "deprecated": "(sẽ xoá)",
-      "admin": "Khu vực quản trị"
+      "admin": "Khu vực quản trị",
+      "studyYear": "Năm học",
+      "grade": "Khối"
     },
     "items": {
       "manageMasterData": "Quản lý dữ liệu gốc",
@@ -64,7 +66,10 @@
       "grades": "Khối & Lớp",
       "schedules": "Lịch sinh hoạt",
       "generalSchedule": "Lịch chung",
-      "gradeSchedule": "Lịch khối"
+      "gradeSchedule": "Lịch khối",
+      "generalSchedules": "Lịch sinh hoạt chung",
+      "gradesList": "Danh sách khối lớp",
+      "gradeSchedules": "Lịch sinh hoạt khối"
     }
   },
   "gradeSchedules": {

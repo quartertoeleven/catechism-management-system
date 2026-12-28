@@ -20,7 +20,7 @@ class UpdateGradeScheduleCommand(
     """Ask to update an existing grade schedule in a study year."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_id: uuid.UUID
     schedule_activity_type_id: uuid.UUID
     name: str

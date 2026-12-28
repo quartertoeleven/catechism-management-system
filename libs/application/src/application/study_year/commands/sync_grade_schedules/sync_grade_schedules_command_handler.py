@@ -55,9 +55,9 @@ class SyncGradeSchedulesCommandHandler(
             raise StudyYearNotFoundError(request.study_year_code)
         study_year.ensure_can_be_modified()
 
-        grade = await self._grades.get(request.grade_id)
+        grade = await self._grades.get_by_code(request.grade_code)
         if grade is None or grade.study_year_id != study_year.id:
-            raise GradeNotFoundError(request.grade_id)
+            raise GradeNotFoundError(request.grade_code)
 
         sources = await self._general_schedules.list_by_study_year(study_year.id)
         activity_type_ids = set(request.schedule_activity_type_ids)

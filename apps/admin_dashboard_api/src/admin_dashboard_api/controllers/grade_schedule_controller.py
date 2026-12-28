@@ -83,7 +83,7 @@ class ApiErrorResponse(BaseModel):
 
 
 @router.get(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules",
     response_model=GradeScheduleListResponse,
     operation_id="list_grade_schedules",
     responses={
@@ -96,7 +96,7 @@ class ApiErrorResponse(BaseModel):
 @inject
 async def list_grade_schedules(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
 ) -> GradeScheduleListResponse:
@@ -105,7 +105,7 @@ async def list_grade_schedules(
         result = await mediator.send(
             ListGradeSchedulesQuery(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
             )
         )
     except StudyYearNotFoundError as error:
@@ -126,7 +126,7 @@ async def list_grade_schedules(
 
 
 @router.post(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules/sync",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules/sync",
     response_model=SyncGradeSchedulesResponse,
     operation_id="sync_grade_schedules",
     responses={
@@ -149,7 +149,7 @@ async def list_grade_schedules(
 @inject
 async def sync_grade_schedules(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     payload: SyncGradeSchedulesRequest,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -159,7 +159,7 @@ async def sync_grade_schedules(
         result = await mediator.send(
             SyncGradeSchedulesCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 date_from=payload.date_from,
                 date_to=payload.date_to,
                 schedule_activity_type_ids=payload.schedule_activity_type_ids,
@@ -199,7 +199,7 @@ async def sync_grade_schedules(
 
 
 @router.post(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules/bulk-time-update",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules/bulk-time-update",
     response_model=BulkUpdateGradeScheduleTimesResponse,
     operation_id="bulk_update_grade_schedule_times",
     responses={
@@ -222,7 +222,7 @@ async def sync_grade_schedules(
 @inject
 async def bulk_update_grade_schedule_times(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     payload: BulkUpdateGradeScheduleTimesRequest,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -232,7 +232,7 @@ async def bulk_update_grade_schedule_times(
         result = await mediator.send(
             BulkUpdateGradeScheduleTimesCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 schedule_activity_type_id=payload.schedule_activity_type_id,
                 start_time=payload.start_time,
                 keep_end_at=payload.keep_end_at,
@@ -269,7 +269,7 @@ async def bulk_update_grade_schedule_times(
 
 
 @router.post(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules",
     response_model=GradeScheduleResponse,
     status_code=status.HTTP_201_CREATED,
     operation_id="create_grade_schedule",
@@ -294,7 +294,7 @@ async def bulk_update_grade_schedule_times(
 @inject
 async def create_grade_schedule(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     payload: CreateGradeScheduleRequest,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -304,7 +304,7 @@ async def create_grade_schedule(
         result = await mediator.send(
             CreateGradeScheduleCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 schedule_activity_type_id=payload.schedule_activity_type_id,
                 general_schedule_id=payload.general_schedule_id,
                 name=payload.name,
@@ -349,7 +349,7 @@ async def create_grade_schedule(
 
 
 @router.get(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules/{schedule_id}",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules/{schedule_id}",
     response_model=GradeScheduleResponse,
     operation_id="get_grade_schedule",
     responses={
@@ -362,7 +362,7 @@ async def create_grade_schedule(
 @inject
 async def get_grade_schedule(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     schedule_id: uuid.UUID,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -372,7 +372,7 @@ async def get_grade_schedule(
         result = await mediator.send(
             GetGradeScheduleQuery(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 schedule_id=schedule_id,
             )
         )
@@ -401,7 +401,7 @@ async def get_grade_schedule(
 
 
 @router.put(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules/{schedule_id}",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules/{schedule_id}",
     response_model=GradeScheduleResponse,
     operation_id="update_grade_schedule",
     responses={
@@ -425,7 +425,7 @@ async def get_grade_schedule(
 @inject
 async def update_grade_schedule(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     schedule_id: uuid.UUID,
     payload: UpdateGradeScheduleRequest,
     _session: Annotated[Session, Depends(require_session)],
@@ -436,7 +436,7 @@ async def update_grade_schedule(
         result = await mediator.send(
             UpdateGradeScheduleCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 schedule_id=schedule_id,
                 schedule_activity_type_id=payload.schedule_activity_type_id,
                 general_schedule_id=payload.general_schedule_id,
@@ -487,7 +487,7 @@ async def update_grade_schedule(
 
 
 @router.delete(
-    "/study-years/{study_year_code}/grades/{grade_id}/grade-schedules/{schedule_id}",
+    "/study-years/{study_year_code}/grades/{grade_code}/grade-schedules/{schedule_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     operation_id="delete_grade_schedule",
     responses={
@@ -504,7 +504,7 @@ async def update_grade_schedule(
 @inject
 async def delete_grade_schedule(
     study_year_code: str,
-    grade_id: uuid.UUID,
+    grade_code: str,
     schedule_id: uuid.UUID,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
@@ -514,7 +514,7 @@ async def delete_grade_schedule(
         await mediator.send(
             DeleteGradeScheduleCommand(
                 study_year_code=study_year_code,
-                grade_id=grade_id,
+                grade_code=grade_code,
                 schedule_id=schedule_id,
             )
         )

@@ -46,7 +46,7 @@ async function onSubmit(): Promise<void> {
     await deleteGrade({
       path: {
         study_year_code: props.studyYearCode,
-        grade_id: grade.id
+        grade_code: grade.code
       }
     })
 

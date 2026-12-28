@@ -18,7 +18,7 @@ class BulkUpdateGradeScheduleTimesCommand(
     """Ask to update start and end times for grade schedules of a type."""
 
     study_year_code: str
-    grade_id: uuid.UUID
+    grade_code: str
     schedule_activity_type_id: uuid.UUID
     start_time: time
     keep_end_at: bool = False

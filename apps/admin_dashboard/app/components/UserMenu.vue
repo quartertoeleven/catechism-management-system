@@ -12,6 +12,15 @@ function cleaned(value: string | null | undefined): string {
   return value?.trim() ?? ''
 }
 
+function initialsOfLastWords(value: string): string {
+  const words = cleaned(value).split(/\s+/).filter(Boolean)
+  return words
+    .slice(-2)
+    .map(word => word.charAt(0))
+    .join('')
+    .toUpperCase()
+}
+
 const user = computed(() => {
   const profile = sessionUser.value
   const linkedCatechist = catechist.value
@@ -25,13 +34,17 @@ const user = computed(() => {
     ? honorific || fullName || fallbackName
     : fallbackName
   const description = linkedCatechist && honorific && fullName ? fullName : undefined
+  const avatarName = linkedCatechist ? fullName || honorific || fallbackName : fallbackName
 
   return {
     name,
     description,
-    avatar: profile?.picture
-      ? { src: profile.picture, alt: description ? `${name} ${description}` : name }
-      : undefined
+    avatar: {
+      src: profile?.picture || undefined,
+      alt: description ? `${name} ${description}` : name,
+      text: initialsOfLastWords(avatarName),
+      size: 'sm' as const
+    }
   }
 })
 

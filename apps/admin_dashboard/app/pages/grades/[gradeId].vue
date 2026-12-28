@@ -4,15 +4,21 @@ definePageMeta({
 })
 
 const route = useRoute()
+const { t } = useI18n()
 
 const gradeId = computed(() => {
   const value = route.params.gradeId
   return typeof value === 'string' ? value : ''
 })
+
+const title = computed(() => {
+  const titleKey = route.meta.titleKey
+  return titleKey ? t(titleKey) : t('gradeSchedules.title')
+})
 </script>
 
 <template>
-  <GradesGradeAreaPanel>
+  <GradesGradeAreaPanel :title="title">
     <NuxtPage :key="gradeId" />
   </GradesGradeAreaPanel>
 </template>

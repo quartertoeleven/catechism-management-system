@@ -32,6 +32,10 @@
   "common": {
     "total": "Tổng cộng {count} mục.",
     "system": "Hệ thống",
+    "placeholder": {
+      "title": "Trang đang được phát triển",
+      "description": "Chức năng này sẽ sớm được cập nhật."
+    },
     "audit": {
       "created": "Tạo bởi {user} - ngày {timestamp}",
       "updated": "Cập nhật bởi {user} - ngày {timestamp}"
@@ -57,10 +61,13 @@
       "deprecated": "(sẽ xoá)",
       "admin": "Khu vực quản trị",
       "studyYear": "Năm học",
-      "grade": "Khối"
+      "grade": "Khối",
+      "classes": "Lớp",
+      "dictionary": "Danh mục"
     },
     "items": {
       "manageMasterData": "Quản lý dữ liệu gốc",
+      "systemConfiguration": "Thiết lập hệ thống",
       "scheduleActivityTypes": "Loại hoạt động",
       "studyYears": "Năm học",
       "grades": "Khối & Lớp",
@@ -69,7 +76,42 @@
       "gradeSchedule": "Lịch khối",
       "generalSchedules": "Lịch sinh hoạt chung",
       "gradesList": "Danh sách khối lớp",
-      "gradeSchedules": "Lịch sinh hoạt khối"
+      "gradeSchedules": "Lịch sinh hoạt khối",
+      "gradeExams": "Bài kiểm tra",
+      "gradeConfiguration": "Thiết lập khối",
+      "classOverview": "Tổng quan",
+      "classList": "Danh sách lớp",
+      "classAttendance": "Điểm danh",
+      "classExams": "Điểm kiểm tra",
+      "catechists": "Giáo lý viên",
+      "students": "Học viên"
+    }
+  },
+  "gradeExams": {
+    "selectGradeDescription": "Vui lòng chọn khối để xem bài kiểm tra."
+  },
+  "gradeConfiguration": {
+    "selectGradeDescription": "Vui lòng chọn khối để xem thiết lập khối."
+  },
+  "systemConfiguration": {
+    "tabs": {
+      "display": "Hiển thị"
+    },
+    "theme": {
+      "title": "Giao diện",
+      "description": "Chọn bộ màu và kiểu hiển thị cho hệ thống.",
+      "reset": "Khôi phục mặc định",
+      "selected": "Đang sử dụng"
+    }
+  },
+  "dictionary": {
+    "catechists": {
+      "title": "Giáo lý viên",
+      "empty": "Chưa có giáo lý viên nào."
+    },
+    "students": {
+      "title": "Học viên",
+      "empty": "Chưa có học viên nào."
     }
   },
   "gradeSchedules": {

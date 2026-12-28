@@ -1,11 +1,17 @@
 <script setup lang="ts">
+const props = defineProps<{
+  title?: string
+}>()
+
 const { t } = useI18n()
+
+const resolvedTitle = computed(() => props.title ?? t('gradeSchedules.title'))
 </script>
 
 <template>
   <UDashboardPanel id="grade-area">
     <template #header>
-      <UDashboardNavbar :title="t('gradeSchedules.title')">
+      <UDashboardNavbar :title="resolvedTitle">
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>

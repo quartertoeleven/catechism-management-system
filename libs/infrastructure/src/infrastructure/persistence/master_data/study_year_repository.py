@@ -6,6 +6,7 @@ import uuid
 
 from domain.master_data.errors import (
     StudyYearCodeAlreadyExistsError,
+    StudyYearCodeExistsAsSoftDeletedError,
     StudyYearNotFoundError,
 )
 from domain.master_data.study_year import StudyYear as StudyYearEntity
@@ -36,6 +37,18 @@ class SqlAlchemyStudyYearRepository:
                 StudyYear.code == code,
                 StudyYear.is_deleted.is_(False),
             )
+        )
+        if row is None:
+            return None
+        return _to_entity(row)
+
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> StudyYearEntity | None:
+        """Return the study year with the given code, including deleted rows."""
+        row = await self._session.scalar(
+            select(StudyYear).where(StudyYear.code == code)
         )
         if row is None:
             return None
@@ -87,6 +100,12 @@ class SqlAlchemyStudyYearRepository:
                 self._session.add(row)
                 await self._session.flush()
         except IntegrityError as error:
+            existing = await self.get_by_code_including_deleted(entity.code)
+            if existing is not None and existing.is_deleted:
+                raise StudyYearCodeExistsAsSoftDeletedError(
+                    code=entity.code,
+                    study_year_name=existing.name,
+                ) from error
             raise StudyYearCodeAlreadyExistsError(entity.code) from error
 
     async def update(self, entity: StudyYearEntity) -> None:

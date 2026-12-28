@@ -19,7 +19,14 @@ class ScheduleActivityTypeRepository(Protocol):
         ...
 
     async def get_by_code(self, code: str) -> ScheduleActivityType | None:
-        """Return the activity type with the given code, if any."""
+        """Return the active activity type with the given code, if any."""
+        ...
+
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> ScheduleActivityType | None:
+        """Return the activity type with the given code, including deleted ones."""
         ...
 
     async def list(

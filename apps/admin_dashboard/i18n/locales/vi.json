@@ -135,7 +135,7 @@
       "activityType": "Loại hoạt động",
       "activityTypePlaceholder": "Chọn loại hoạt động",
       "name": "Tên hoạt động",
-      "namePlaceholder": "VD: Sinh hoạt giáo lý",
+      "namePlaceholder": "VD: Học Giáo Lý",
       "startDate": "Ngày bắt đầu",
       "startTime": "Giờ bắt đầu",
       "openDatePicker": "Chọn từ lịch",
@@ -250,7 +250,8 @@
     "noCurrentStudyYear": "Chưa có năm học hiện tại.",
     "columns": {
       "code": "Mã",
-      "name": "Tên"
+      "name": "Tên",
+      "unitCount": "Số lớp"
     },
     "actions": {
       "edit": "Sửa",
@@ -266,9 +267,9 @@
       "editTitle": "Sửa khối",
       "editDescription": "Cập nhật thông tin khối.",
       "code": "Mã khối",
-      "codePlaceholder": "VD: 1A",
+      "codePlaceholder": "VD: VD1",
       "name": "Tên khối",
-      "namePlaceholder": "VD: Khối 1 - Lớp A",
+      "namePlaceholder": "VD: Vào Đời 1",
       "leader": "Trưởng khối",
       "viceLeader": "Phó khối",
       "secretary": "Thư ký",
@@ -299,6 +300,18 @@
         "nameMax": "Tên khối không được vượt quá {max} ký tự.",
         "leaderRequired": "Vui lòng chọn trưởng khối.",
         "viceLeaderRequired": "Vui lòng chọn phó khối."
+      },
+      "restorePrompt": {
+        "title": "Khôi phục khối đã xoá",
+        "description": "Mã khối {code} đang được sử dụng bởi khối đã xoá {name}.",
+        "asIs": "Khối sẽ được khôi phục nguyên trạng, giữ nguyên tên và phân công giáo lý viên hiện có. Bạn có muốn khôi phục không?",
+        "cancel": "Không",
+        "confirm": "Khôi phục khối",
+        "successTitle": "Đã khôi phục khối",
+        "success": "Đã khôi phục khối \"{name}\".",
+        "error": "Không thể khôi phục khối.",
+        "notFound": "Khối đã xoá không còn tồn tại.",
+        "readonly": "Năm học đã bị khoá, không thể khôi phục khối."
       }
     },
     "deleteDialog": {
@@ -311,6 +324,87 @@
       "error": "Không thể xoá khối.",
       "notFound": "Khối không còn tồn tại.",
       "readonly": "Năm học đã bị khoá, không thể xoá khối."
+    }
+  },
+  "units": {
+    "listTitle": "{name} - Danh sách lớp",
+    "add": "Thêm lớp mới",
+    "loading": "Đang tải danh sách lớp.",
+    "empty": "Chưa có lớp nào.",
+    "error": "Không thể tải danh sách lớp.",
+    "retry": "Thử lại",
+    "selectGradeTitle": "Chọn khối",
+    "selectGradeDescription": "Vui lòng chọn khối để xem danh sách lớp.",
+    "noCatechists": "Chưa phân công",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên",
+      "catechists": "Giáo lý viên"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "form": {
+      "title": "Thêm lớp",
+      "description": "Tạo một lớp mới trong khối.",
+      "editTitle": "Sửa lớp",
+      "editDescription": "Cập nhật thông tin lớp.",
+      "code": "Mã lớp",
+      "codePlaceholder": "VD: A",
+      "name": "Tên lớp",
+      "namePlaceholder": "VD: Vào Đời 1A",
+      "catechists": "Giáo lý viên",
+      "catechistPlaceholder": "Chọn giáo lý viên",
+      "addCatechist": "Thêm giáo lý viên",
+      "removeCatechist": "Xoá giáo lý viên",
+      "noCatechists": "Chưa có giáo lý viên nào.",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm lớp",
+      "success": "Đã thêm lớp \"{name}\".",
+      "error": "Không thể thêm lớp.",
+      "updateSuccessTitle": "Đã cập nhật lớp",
+      "updateSuccess": "Đã cập nhật lớp \"{name}\".",
+      "updateError": "Không thể cập nhật lớp.",
+      "notFound": "Khối hoặc giáo lý viên không còn tồn tại.",
+      "updateNotFound": "Lớp, khối hoặc giáo lý viên không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể thêm lớp.",
+      "updateReadonly": "Năm học đã bị khoá, không thể cập nhật lớp.",
+      "codeTooLong": "Mã lớp vượt quá độ dài cho phép.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "restorePrompt": {
+        "title": "Khôi phục lớp đã xoá",
+        "description": "Mã lớp {code} đang được sử dụng bởi lớp đã xoá {name}.",
+        "asIs": "Lớp sẽ được khôi phục nguyên trạng, giữ nguyên tên và giáo lý viên hiện có. Bạn có muốn khôi phục không?",
+        "cancel": "Không",
+        "confirm": "Khôi phục lớp",
+        "successTitle": "Đã khôi phục lớp",
+        "success": "Đã khôi phục lớp \"{name}\".",
+        "error": "Không thể khôi phục lớp.",
+        "notFound": "Lớp đã xoá không còn tồn tại.",
+        "readonly": "Năm học đã bị khoá, không thể khôi phục lớp."
+      },
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã lớp.",
+        "codeMax": "Mã lớp không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã lớp chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên lớp.",
+        "nameMax": "Tên lớp không được vượt quá {max} ký tự.",
+        "catechistRequired": "Vui lòng chọn giáo lý viên."
+      }
+    },
+    "deleteDialog": {
+      "title": "Xoá lớp",
+      "description": "Bạn có chắc muốn xoá lớp này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá lớp",
+      "success": "Đã xoá lớp \"{name}\".",
+      "error": "Không thể xoá lớp.",
+      "notFound": "Lớp không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể xoá lớp."
     }
   },
   "scheduleActivityTypes": {
@@ -335,8 +429,8 @@
       "description": "Tạo một loại hoạt động mới.",
       "editTitle": "Sửa loại hoạt động",
       "editDescription": "Cập nhật thông tin loại hoạt động.",
-      "codePlaceholder": "VD: TINHNGUYEN",
-      "namePlaceholder": "VD: Tĩnh nguyện",
+      "codePlaceholder": "VD: DANGOAI",
+      "namePlaceholder": "VD: Dã ngoại",
       "cancel": "Huỷ",
       "submit": "Tạo mới",
       "save": "Lưu thay đổi",
@@ -356,6 +450,17 @@
         "nameRequired": "Vui lòng nhập tên.",
         "nameMax": "Tên không được vượt quá {max} ký tự.",
         "colorInvalid": "Màu phải là mã hex 6 ký tự, ví dụ #2b7fff."
+      },
+      "restorePrompt": {
+        "title": "Khôi phục loại hoạt động đã xoá",
+        "description": "Mã loại hoạt động {code} đang được sử dụng bởi loại hoạt động đã xoá {name}.",
+        "asIs": "Loại hoạt động sẽ được khôi phục nguyên trạng, giữ nguyên tên, màu và trạng thái hiện có. Bạn có muốn khôi phục không?",
+        "cancel": "Không",
+        "confirm": "Khôi phục loại hoạt động",
+        "successTitle": "Đã khôi phục loại hoạt động",
+        "success": "Đã khôi phục loại hoạt động \"{name}\".",
+        "error": "Không thể khôi phục loại hoạt động.",
+        "notFound": "Loại hoạt động đã xoá không còn tồn tại."
       }
     },
     "loading": "Đang tải danh sách loại hoạt động.",
@@ -411,8 +516,8 @@
       "description": "Tạo một năm học mới.",
       "editTitle": "Sửa năm học",
       "editDescription": "Cập nhật thông tin năm học.",
-      "codePlaceholder": "VD: 2025_2026",
-      "namePlaceholder": "VD: Năm học 2025-2026",
+      "codePlaceholder": "VD: GL2026",
+      "namePlaceholder": "VD: Năm học 2026 - 2027",
       "cancel": "Huỷ",
       "submit": "Tạo mới",
       "save": "Lưu thay đổi",
@@ -431,6 +536,17 @@
         "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
         "nameRequired": "Vui lòng nhập tên.",
         "nameMax": "Tên không được vượt quá {max} ký tự."
+      },
+      "restorePrompt": {
+        "title": "Khôi phục năm học đã xoá",
+        "description": "Mã năm học {code} đang được sử dụng bởi năm học đã xoá {name}.",
+        "asIs": "Năm học sẽ được khôi phục nguyên trạng, giữ nguyên tên, trạng thái và dữ liệu liên kết. Bạn có muốn khôi phục không?",
+        "cancel": "Không",
+        "confirm": "Khôi phục năm học",
+        "successTitle": "Đã khôi phục năm học",
+        "success": "Đã khôi phục năm học \"{name}\".",
+        "error": "Không thể khôi phục năm học.",
+        "notFound": "Năm học đã xoá không còn tồn tại."
       }
     },
     "empty": "Chưa có năm học nào.",
@@ -530,7 +646,7 @@
       "activityType": "Loại hoạt động",
       "activityTypePlaceholder": "Chọn loại hoạt động",
       "name": "Tên hoạt động",
-      "namePlaceholder": "VD: Sinh hoạt giáo lý",
+      "namePlaceholder": "VD: Học Giáo Lý",
       "startDate": "Ngày bắt đầu",
       "startTime": "Giờ bắt đầu",
       "openDatePicker": "Chọn từ lịch",

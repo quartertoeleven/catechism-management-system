@@ -40,7 +40,7 @@ async function onSubmit(): Promise<void> {
 
   try {
     const updated = await setStudyYearCurrent({
-      path: { study_year_id: studyYear.id }
+      path: { study_year_code: studyYear.code }
     })
 
     toast.add({

@@ -41,9 +41,11 @@ class UpdateScheduleActivityTypeCommandHandler(
     ) -> UpdateScheduleActivityTypeResult:
         """Update an existing activity type or report it as missing."""
         async with self._unit_of_work:
-            existing = await self._activity_types.get(request.activity_type_id)
+            existing = await self._activity_types.get_by_code(
+                request.activity_type_code
+            )
             if existing is None:
-                raise ScheduleActivityTypeNotFoundError(request.activity_type_id)
+                raise ScheduleActivityTypeNotFoundError(request.activity_type_code)
 
             updated = existing.update_details(
                 name=request.name,

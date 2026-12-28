@@ -122,6 +122,10 @@ const columns = computed<TableColumn<GradeResponse>[]>(() => {
     {
       accessorKey: 'name',
       header: t('grades.columns.name')
+    },
+    {
+      accessorKey: 'unit_count',
+      header: t('grades.columns.unitCount')
     }
   ]
 
@@ -266,7 +270,7 @@ const tableMeta = computed(() => ({
               >
                 <div
                   class="grid gap-4 px-4 py-2"
-                  :class="columnCount === 3 ? 'grid-cols-3' : 'grid-cols-2'"
+                  :class="columnCount === 4 ? 'grid-cols-4' : columnCount === 3 ? 'grid-cols-3' : 'grid-cols-2'"
                 >
                   <USkeleton
                     v-for="column in columnCount"
@@ -278,7 +282,7 @@ const tableMeta = computed(() => ({
                   v-for="row in 8"
                   :key="`row-${row}`"
                   class="grid gap-4 border-t border-default px-4 py-3"
-                  :class="columnCount === 3 ? 'grid-cols-3' : 'grid-cols-2'"
+                  :class="columnCount === 4 ? 'grid-cols-4' : columnCount === 3 ? 'grid-cols-3' : 'grid-cols-2'"
                 >
                   <USkeleton
                     v-for="column in columnCount"
@@ -318,11 +322,11 @@ const tableMeta = computed(() => ({
           </template>
 
           <template #units>
-            <div class="h-full w-full overflow-y-auto p-4">
-              <p class="font-medium text-highlighted">
-                {{ selectedGrade ? t('grades.unitsPanel.title', { name: selectedGrade.name }) : t('grades.unitsPanel.empty') }}
-              </p>
-            </div>
+            <UnitsList
+              :study-year="data?.studyYear ?? null"
+              :grade="selectedGrade"
+              @changed="load()"
+            />
           </template>
         </USplitter>
       </div>

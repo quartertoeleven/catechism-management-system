@@ -27,6 +27,7 @@ class GradeView:
     vice_leader_catechist_name: str | None = None
     secretary_catechist_name: str | None = None
     treasurer_catechist_name: str | None = None
+    unit_count: int = 0
     created_by_name: str | None = None
     updated_by_name: str | None = None
 
@@ -36,6 +37,7 @@ class GradeView:
         entity: Grade,
         *,
         catechist_names: Mapping[uuid.UUID, str] | None = None,
+        unit_count: int = 0,
         created_by_name: str | None = None,
         updated_by_name: str | None = None,
     ) -> GradeView:
@@ -61,6 +63,7 @@ class GradeView:
                 if entity.treasurer_catechist_id is None
                 else names.get(entity.treasurer_catechist_id)
             ),
+            unit_count=unit_count,
             created_at=entity.created_at,
             updated_at=entity.updated_at,
             created_by=entity.created_by,

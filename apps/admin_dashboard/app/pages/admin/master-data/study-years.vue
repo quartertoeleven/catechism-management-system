@@ -29,7 +29,7 @@ const { data, status, error, refresh } = useAsyncData(
 const rows = computed(() => data.value?.items ?? [])
 
 const formOpen = ref(false)
-const selectedYearId = ref<string | null>(null)
+const selectedYearCode = ref<string | null>(null)
 const deleteOpen = ref(false)
 const deleteTarget = ref<StudyYearResponse | null>(null)
 const currentOpen = ref(false)
@@ -38,12 +38,12 @@ const readonlyOpen = ref(false)
 const readonlyTarget = ref<StudyYearResponse | null>(null)
 
 function openCreate(): void {
-  selectedYearId.value = null
+  selectedYearCode.value = null
   formOpen.value = true
 }
 
-function openEdit(yearId: string): void {
-  selectedYearId.value = yearId
+function openEdit(yearCode: string): void {
+  selectedYearCode.value = yearCode
   formOpen.value = true
 }
 
@@ -165,7 +165,7 @@ const columns: TableColumn<StudyYearResponse>[] = [
           'variant': 'ghost',
           'size': 'sm',
           'aria-label': t('studyYears.actions.edit'),
-          'onClick': () => openEdit(row.original.id)
+          'onClick': () => openEdit(row.original.code)
         })
       ),
       ...(canDelete(row.original)
@@ -202,7 +202,7 @@ const columns: TableColumn<StudyYearResponse>[] = [
           />
           <MasterDataStudyYearFormDialog
             v-model:open="formOpen"
-            :study-year-id="selectedYearId"
+            :study-year-code="selectedYearCode"
             @saved="refresh()"
           />
           <MasterDataStudyYearDeleteDialog

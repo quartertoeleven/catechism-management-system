@@ -1,7 +1,5 @@
 """Command toggling a study year read-only flag."""
 
-import uuid
-
 from cqrs import Request, Response
 
 from application.master_data.study_year_views import StudyYearView
@@ -16,4 +14,4 @@ class ToggleStudyYearReadonlyResult(Response):
 class ToggleStudyYearReadonlyCommand(Request[ToggleStudyYearReadonlyResult]):
     """Ask to toggle the read-only flag of a study year."""
 
-    study_year_id: uuid.UUID
+    study_year_code: str

@@ -7,6 +7,7 @@ from cqrs import RequestHandler
 from domain.master_data import (
     StudyYear,
     StudyYearCodeAlreadyExistsError,
+    StudyYearCodeExistsAsSoftDeletedError,
     StudyYearRepository,
 )
 
@@ -55,8 +56,15 @@ class CreateStudyYearCommandHandler(
         )
 
         async with self._unit_of_work:
-            existing = await self._study_years.get_by_code(request.code)
+            existing = await self._study_years.get_by_code_including_deleted(
+                request.code
+            )
             if existing is not None:
+                if existing.is_deleted:
+                    raise StudyYearCodeExistsAsSoftDeletedError(
+                        code=request.code,
+                        study_year_name=existing.name,
+                    )
                 raise StudyYearCodeAlreadyExistsError(request.code)
 
             await self._study_years.add(study_year)

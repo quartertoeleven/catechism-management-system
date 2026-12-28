@@ -22,6 +22,7 @@ from admin_dashboard_api.controllers import (
     grade_schedule_router,
     health_router,
     master_data_router,
+    unit_router,
 )
 from admin_dashboard_api.dependencies import UNAUTHENTICATED_DETAIL
 
@@ -68,6 +69,7 @@ def create_app() -> FastAPI:
     api_router.include_router(grade_router)
     api_router.include_router(grade_schedule_router)
     api_router.include_router(master_data_router)
+    api_router.include_router(unit_router)
     app.include_router(api_router)
     return app
 

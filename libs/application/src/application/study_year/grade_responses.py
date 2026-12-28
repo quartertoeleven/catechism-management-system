@@ -26,6 +26,7 @@ class GradeResponse(BaseModel):
     vice_leader_catechist_name: str | None = None
     secretary_catechist_name: str | None = None
     treasurer_catechist_name: str | None = None
+    unit_count: int = 0
     created_at: datetime
     updated_at: datetime
     created_by: str | None = None
@@ -48,6 +49,7 @@ class GradeResponse(BaseModel):
             vice_leader_catechist_name=view.vice_leader_catechist_name,
             secretary_catechist_name=view.secretary_catechist_name,
             treasurer_catechist_name=view.treasurer_catechist_name,
+            unit_count=view.unit_count,
             created_at=view.created_at,
             updated_at=view.updated_at,
             created_by=view.created_by,

@@ -15,6 +15,10 @@ from infrastructure.persistence.study_year.grade_schedule_repository import (
 from infrastructure.persistence.study_year.study_year_base_entity import (
     StudyYearBaseEntity,
 )
+from infrastructure.persistence.study_year.unit import Unit, UnitCatechist
+from infrastructure.persistence.study_year.unit_repository import (
+    SqlAlchemyUnitRepository,
+)
 
 __all__ = [
     "GeneralSchedule",
@@ -23,5 +27,8 @@ __all__ = [
     "SqlAlchemyGeneralScheduleRepository",
     "SqlAlchemyGradeRepository",
     "SqlAlchemyGradeScheduleRepository",
+    "SqlAlchemyUnitRepository",
     "StudyYearBaseEntity",
+    "Unit",
+    "UnitCatechist",
 ]

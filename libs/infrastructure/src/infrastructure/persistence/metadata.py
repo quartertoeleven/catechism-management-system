@@ -13,6 +13,7 @@ from infrastructure.persistence.study_year import (
     general_schedule,
     grade,
     grade_schedule,
+    unit,
 )
 
 # Importing a model module registers its tables on Base.metadata.
@@ -24,6 +25,7 @@ _MODEL_MODULES = (
     general_schedule,
     grade,
     grade_schedule,
+    unit,
 )
 
 TARGET_METADATA: MetaData = Base.metadata

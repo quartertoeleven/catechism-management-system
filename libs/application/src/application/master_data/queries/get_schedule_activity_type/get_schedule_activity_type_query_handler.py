@@ -35,9 +35,9 @@ class GetScheduleActivityTypeQueryHandler(
         request: GetScheduleActivityTypeQuery,
     ) -> GetScheduleActivityTypeResult:
         """Return the activity type or report it as missing."""
-        row = await self._activity_types.get(request.activity_type_id)
+        row = await self._activity_types.get_by_code(request.activity_type_code)
         if row is None:
-            raise ScheduleActivityTypeNotFoundError(request.activity_type_id)
+            raise ScheduleActivityTypeNotFoundError(request.activity_type_code)
 
         names = await resolve_actor_names(
             self._catechists,

@@ -12,6 +12,9 @@ from application.study_year.commands.create_grade.create_grade_request import (
 from application.study_year.commands.delete_grade.delete_grade_command import (
     DeleteGradeCommand,
 )
+from application.study_year.commands.restore_grade.restore_grade_command import (
+    RestoreGradeCommand,
+)
 from application.study_year.commands.update_grade.update_grade_command import (
     UpdateGradeCommand,
 )
@@ -34,10 +37,12 @@ from domain.master_data.errors import (
 from domain.study_year.errors import (
     GradeCatechistNotFoundError,
     GradeCodeAlreadyExistsError,
+    GradeCodeExistsAsSoftDeletedError,
     GradeCodeTooLongError,
     GradeNotFoundError,
 )
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from admin_dashboard_api.dependencies import require_session
@@ -46,6 +51,9 @@ STUDY_YEAR_NOT_FOUND_DETAIL: Final[str] = "study_year_not_found"
 STUDY_YEAR_READONLY_DETAIL: Final[str] = "study_year_readonly"
 GRADE_NOT_FOUND_DETAIL: Final[str] = "grade_not_found"
 GRADE_CODE_EXISTS_DETAIL: Final[str] = "grade_code_exists"
+GRADE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL: Final[str] = (
+    "grade_code_exists_as_soft_deleted"
+)
 GRADE_CODE_TOO_LONG_DETAIL: Final[str] = "grade_code_too_long"
 GRADE_CATECHIST_NOT_FOUND_DETAIL: Final[str] = "grade_catechist_not_found"
 
@@ -56,6 +64,7 @@ class ApiErrorResponse(BaseModel):
     """Error body returned by the API."""
 
     detail: str
+    grade_name: str | None = None
 
 
 @router.get(
@@ -113,7 +122,7 @@ async def create_grade(
     payload: CreateGradeRequest,
     _session: Annotated[Session, Depends(require_session)],
     mediator: FromDishka[RequestMediator],
-) -> GradeResponse:
+) -> GradeResponse | JSONResponse:
     """Create a new grade in a study year."""
     try:
         result = await mediator.send(
@@ -147,6 +156,14 @@ async def create_grade(
             status_code=status.HTTP_409_CONFLICT,
             detail=GRADE_CODE_EXISTS_DETAIL,
         ) from error
+    except GradeCodeExistsAsSoftDeletedError as error:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "detail": GRADE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL,
+                "grade_name": error.grade_name,
+            },
+        )
     except GradeCodeTooLongError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -206,6 +223,55 @@ async def update_grade(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=GRADE_CATECHIST_NOT_FOUND_DETAIL,
+        ) from error
+    except StudyYearReadonlyError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=STUDY_YEAR_READONLY_DETAIL,
+        ) from error
+
+    return GradeResponse.from_view(result.item)
+
+
+@router.post(
+    "/study-years/{study_year_code}/grades/{grade_code}/restore",
+    response_model=GradeResponse,
+    operation_id="restore_grade",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ApiErrorResponse,
+            "description": "The study year or deleted grade does not exist.",
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": ApiErrorResponse,
+            "description": "The study year is read-only.",
+        },
+    },
+)
+@inject
+async def restore_grade(
+    study_year_code: str,
+    grade_code: str,
+    _session: Annotated[Session, Depends(require_session)],
+    mediator: FromDishka[RequestMediator],
+) -> GradeResponse:
+    """Restore a soft-deleted grade as-is."""
+    try:
+        result = await mediator.send(
+            RestoreGradeCommand(
+                study_year_code=study_year_code,
+                grade_code=grade_code,
+            )
+        )
+    except StudyYearNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=STUDY_YEAR_NOT_FOUND_DETAIL,
+        ) from error
+    except GradeNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=GRADE_NOT_FOUND_DETAIL,
         ) from error
     except StudyYearReadonlyError as error:
         raise HTTPException(

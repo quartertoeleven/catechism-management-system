@@ -42,7 +42,7 @@ async function onSubmit(): Promise<void> {
 
   try {
     await deleteScheduleActivityType({
-      path: { activity_type_id: activityType.id }
+      path: { activity_type_code: activityType.code }
     })
 
     toast.add({

@@ -20,6 +20,7 @@ class Catechist(BaseEntity):
     last_name: str
     gender: Gender
     title_id: uuid.UUID
+    title_name: str | None = None
 
     @property
     def full_name(self) -> str:

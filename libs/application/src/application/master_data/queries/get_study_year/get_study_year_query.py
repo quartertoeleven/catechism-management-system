@@ -1,7 +1,5 @@
 """Query fetching a study year."""
 
-import uuid
-
 from cqrs import Request, Response
 
 from application.master_data.study_year_views import StudyYearDetailView
@@ -16,4 +14,4 @@ class GetStudyYearResult(Response):
 class GetStudyYearQuery(Request[GetStudyYearResult]):
     """Ask for a single study year."""
 
-    study_year_id: uuid.UUID
+    study_year_code: str

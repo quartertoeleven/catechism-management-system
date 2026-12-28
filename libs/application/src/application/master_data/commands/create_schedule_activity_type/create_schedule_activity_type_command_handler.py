@@ -7,6 +7,7 @@ from cqrs import RequestHandler
 from domain.master_data import (
     ScheduleActivityType,
     ScheduleActivityTypeCodeAlreadyExistsError,
+    ScheduleActivityTypeCodeExistsAsSoftDeletedError,
     ScheduleActivityTypeRepository,
 )
 
@@ -60,8 +61,15 @@ class CreateScheduleActivityTypeCommandHandler(
         )
 
         async with self._unit_of_work:
-            existing = await self._activity_types.get_by_code(request.code)
+            existing = await self._activity_types.get_by_code_including_deleted(
+                request.code
+            )
             if existing is not None:
+                if existing.is_deleted:
+                    raise ScheduleActivityTypeCodeExistsAsSoftDeletedError(
+                        code=request.code,
+                        activity_type_name=existing.name,
+                    )
                 raise ScheduleActivityTypeCodeAlreadyExistsError(request.code)
 
             await self._activity_types.add(activity_type)

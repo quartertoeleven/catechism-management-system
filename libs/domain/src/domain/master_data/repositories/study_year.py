@@ -16,7 +16,14 @@ class StudyYearRepository(Protocol):
         ...
 
     async def get_by_code(self, code: str) -> StudyYear | None:
-        """Return the study year with the given code, if any."""
+        """Return the active study year with the given code, if any."""
+        ...
+
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> StudyYear | None:
+        """Return the study year with the given code, including deleted ones."""
         ...
 
     async def get_current(self) -> StudyYear | None:

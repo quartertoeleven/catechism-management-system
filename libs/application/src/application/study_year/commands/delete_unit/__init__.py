@@ -1,0 +1,1 @@
+"""Command deleting a unit."""

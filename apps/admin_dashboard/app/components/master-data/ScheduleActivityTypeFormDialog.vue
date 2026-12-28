@@ -4,6 +4,7 @@ import type { FormSubmitEvent } from '@nuxt/ui'
 import {
   createScheduleActivityType,
   getScheduleActivityType,
+  restoreScheduleActivityType,
   updateScheduleActivityType,
   type ScheduleActivityTypeDetailResponse
 } from '~/generated-client'
@@ -15,7 +16,7 @@ import {
 } from '~/utils/schedule-activity-type'
 
 const props = defineProps<{
-  activityTypeId: string | null
+  activityTypeCode: string | null
 }>()
 
 const emit = defineEmits<{
@@ -29,15 +30,18 @@ const toast = useToast()
 
 const CONFLICT_STATUS = 409
 const NOT_FOUND_STATUS = 404
+const ACTIVITY_TYPE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL = 'schedule_activity_type_code_exists_as_soft_deleted'
 
 const formRef = ref<{ submit: () => Promise<void> }>()
 const submitting = ref(false)
+const restoring = ref(false)
 const loadingDetail = ref(false)
 const detailError = ref(false)
 const detail = ref<ScheduleActivityTypeDetailResponse | null>(null)
 const serverCodeError = ref<string>()
+const restoreTarget = ref<{ code: string, activityTypeName: string } | null>(null)
 
-const isEdit = computed(() => props.activityTypeId !== null)
+const isEdit = computed(() => props.activityTypeCode !== null)
 
 const state = reactive({
   code: '',
@@ -94,7 +98,18 @@ const submitLabel = computed(() => isEdit.value
   ? t('scheduleActivityTypes.form.save')
   : t('scheduleActivityTypes.form.submit'))
 
+const showingRestorePrompt = computed(() => restoreTarget.value !== null)
+
+const modalTitle = computed(() => showingRestorePrompt.value
+  ? t('scheduleActivityTypes.form.restorePrompt.title')
+  : title.value)
+
+const modalDescription = computed(() => showingRestorePrompt.value
+  ? undefined
+  : description.value)
+
 const canSubmit = computed(() => !submitting.value
+  && !restoring.value
   && !loadingDetail.value
   && !detailError.value)
 
@@ -103,6 +118,7 @@ function resetForm(): void {
   state.name = ''
   state.color = ''
   serverCodeError.value = undefined
+  restoreTarget.value = null
 }
 
 function fillForm(value: ScheduleActivityTypeDetailResponse): void {
@@ -111,14 +127,14 @@ function fillForm(value: ScheduleActivityTypeDetailResponse): void {
   state.color = value.color ?? ''
 }
 
-async function loadDetail(activityTypeId: string): Promise<void> {
+async function loadDetail(activityTypeCode: string): Promise<void> {
   loadingDetail.value = true
   detailError.value = false
   detail.value = null
 
   try {
     const result = await getScheduleActivityType({
-      path: { activity_type_id: activityTypeId }
+      path: { activity_type_code: activityTypeCode }
     })
     detail.value = result
     fillForm(result)
@@ -130,13 +146,13 @@ async function loadDetail(activityTypeId: string): Promise<void> {
 }
 
 function retryLoad(): void {
-  if (props.activityTypeId === null) {
+  if (props.activityTypeCode === null) {
     return
   }
-  void loadDetail(props.activityTypeId)
+  void loadDetail(props.activityTypeCode)
 }
 
-watch([open, () => props.activityTypeId], ([isOpen, activityTypeId]) => {
+watch([open, () => props.activityTypeCode], ([isOpen, activityTypeCode]) => {
   if (!isOpen) {
     return
   }
@@ -145,8 +161,8 @@ watch([open, () => props.activityTypeId], ([isOpen, activityTypeId]) => {
   detailError.value = false
   resetForm()
 
-  if (activityTypeId !== null) {
-    void loadDetail(activityTypeId)
+  if (activityTypeCode !== null) {
+    void loadDetail(activityTypeCode)
   }
 })
 
@@ -169,6 +185,68 @@ function errorStatus(error: unknown): number | undefined {
   return statusCode ?? status
 }
 
+function errorField(error: unknown, key: string): string | undefined {
+  if (typeof error !== 'object' || error === null) {
+    return undefined
+  }
+  const payload = error as Record<string, unknown>
+  const value = payload[key]
+  if (typeof value === 'string') {
+    return value
+  }
+  const data = payload.data
+  if (typeof data !== 'object' || data === null) {
+    return undefined
+  }
+  const nested = (data as Record<string, unknown>)[key]
+  return typeof nested === 'string' ? nested : undefined
+}
+
+function cancelRestore(): void {
+  if (restoring.value) {
+    return
+  }
+  restoreTarget.value = null
+  serverCodeError.value = t('scheduleActivityTypes.form.duplicateCode')
+}
+
+async function confirmRestore(): Promise<void> {
+  const target = restoreTarget.value
+  if (!target || restoring.value) {
+    return
+  }
+  restoring.value = true
+
+  try {
+    const restored = await restoreScheduleActivityType({
+      path: { activity_type_code: target.code }
+    })
+
+    toast.add({
+      title: t('scheduleActivityTypes.form.restorePrompt.successTitle'),
+      description: t('scheduleActivityTypes.form.restorePrompt.success', {
+        name: restored.name
+      }),
+      color: 'success'
+    })
+
+    restoreTarget.value = null
+    open.value = false
+    emit('saved')
+  } catch (error) {
+    const status = errorStatus(error)
+    toast.add({
+      title: t('scheduleActivityTypes.form.restorePrompt.error'),
+      description: status === NOT_FOUND_STATUS
+        ? t('scheduleActivityTypes.form.restorePrompt.notFound')
+        : undefined,
+      color: 'error'
+    })
+  } finally {
+    restoring.value = false
+  }
+}
+
 async function onSubmit(event: FormSubmitEvent<Schema>) {
   if (!canSubmit.value) {
     return
@@ -178,9 +256,9 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
   serverCodeError.value = undefined
 
   try {
-    if (isEdit.value && props.activityTypeId !== null) {
+    if (isEdit.value && props.activityTypeCode !== null) {
       const updated = await updateScheduleActivityType({
-        path: { activity_type_id: props.activityTypeId },
+        path: { activity_type_code: props.activityTypeCode },
         body: {
           name: event.data.name,
           color: event.data.color
@@ -216,6 +294,19 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     emit('saved')
   } catch (error) {
     const status = errorStatus(error)
+    const detail = errorField(error, 'detail')
+
+    if (
+      !isEdit.value
+      && status === CONFLICT_STATUS
+      && detail === ACTIVITY_TYPE_CODE_EXISTS_AS_SOFT_DELETED_DETAIL
+    ) {
+      restoreTarget.value = {
+        code: event.data.code,
+        activityTypeName: errorField(error, 'activity_type_name') ?? ''
+      }
+      return
+    }
 
     if (!isEdit.value && status === CONFLICT_STATUS) {
       serverCodeError.value = t('scheduleActivityTypes.form.duplicateCode')
@@ -240,13 +331,36 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 <template>
   <UModal
     v-model:open="open"
-    :title="title"
-    :description="description"
+    :title="modalTitle"
+    :description="modalDescription"
+    :dismissible="!submitting && !restoring"
+    :close="!submitting && !restoring"
     :ui="{ description: 'mt-0.5 text-muted text-sm' }"
   >
     <template #body>
       <div
-        v-if="isEdit && loadingDetail"
+        v-if="restoreTarget"
+        class="space-y-3"
+      >
+        <i18n-t
+          keypath="scheduleActivityTypes.form.restorePrompt.description"
+          tag="p"
+          class="text-sm text-default"
+        >
+          <template #code>
+            <span class="font-semibold">{{ restoreTarget.code }}</span>
+          </template>
+          <template #name>
+            <span class="font-semibold">{{ restoreTarget.activityTypeName }}</span>
+          </template>
+        </i18n-t>
+        <p class="text-sm text-muted">
+          {{ t('scheduleActivityTypes.form.restorePrompt.asIs') }}
+        </p>
+      </div>
+
+      <div
+        v-else-if="isEdit && loadingDetail"
         class="space-y-4"
       >
         <div class="space-y-2">
@@ -357,7 +471,31 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div
+        v-if="restoreTarget"
+        class="flex w-full justify-end gap-2"
+      >
+        <UButton
+          :label="t('scheduleActivityTypes.form.restorePrompt.cancel')"
+          color="neutral"
+          variant="subtle"
+          :disabled="restoring"
+          @click="cancelRestore"
+        />
+        <UButton
+          :label="t('scheduleActivityTypes.form.restorePrompt.confirm')"
+          color="primary"
+          variant="solid"
+          :loading="restoring"
+          :disabled="restoring"
+          @click="confirmRestore"
+        />
+      </div>
+
+      <div
+        v-else
+        class="flex w-full justify-end gap-2"
+      >
         <UButton
           :label="t('scheduleActivityTypes.form.cancel')"
           color="neutral"

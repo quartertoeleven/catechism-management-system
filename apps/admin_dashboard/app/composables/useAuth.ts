@@ -9,6 +9,8 @@ interface SessionCatechist {
   id: string
   code: string
   full_name: string
+  title_name: string | null
+  saint_name: string | null
 }
 
 interface SessionResponse {

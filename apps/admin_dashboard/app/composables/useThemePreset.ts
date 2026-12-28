@@ -8,16 +8,39 @@ import {
   type ColorAlias,
   type ThemePresetDoc
 } from '~/utils/theme/types'
+import {
+  CUSTOM_PRESET_ID,
+  buildCustomDoc,
+  customizationFromDoc,
+  isValidCustomization,
+  type ThemeCustomization
+} from '~/utils/theme/options'
 import { presets } from '~/utils/theme/presets'
 
 export const THEME_PRESET_STORAGE_KEY = 'cms-theme-preset'
 const THEME_PRESET_STYLE_ID = 'cms-theme-preset-style'
+const THEME_PRESET_STORAGE_VERSION = 1
 const COLOR_ALIASES: ColorAlias[] = ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'neutral']
 const SAFE_FONT_NAME = /^[\w\s-]+$/
+
+interface StoredThemeState {
+  version: number
+  presetId: string
+  basePresetId: string
+  customization: ThemeCustomization
+}
 
 const touchedComponents = allTouchedComponents(presets)
 const baseComponents = new Map<string, unknown>()
 let componentsCaptured = false
+
+function findPreset(id: string) {
+  return presets.find(preset => preset.id === id)
+}
+
+function getDefaultPreset() {
+  return findPreset(DEFAULT_PRESET_ID) ?? presets[0]!
+}
 
 function captureBaseComponents(appConfig: ReturnType<typeof useAppConfig>): void {
   if (componentsCaptured) {
@@ -130,23 +153,39 @@ function applyStyleTag(css: string): void {
   style.textContent = css
 }
 
+function readStoredTheme(): StoredThemeState | string | null {
+  if (typeof localStorage === 'undefined') {
+    return null
+  }
+  const raw = localStorage.getItem(THEME_PRESET_STORAGE_KEY)
+  if (!raw) {
+    return null
+  }
+  try {
+    return JSON.parse(raw) as StoredThemeState | string
+  } catch {
+    return raw
+  }
+}
+
 export function useThemePreset() {
   const appConfig = useAppConfig()
   const activePresetId = useState<string>('theme-preset-id', () => DEFAULT_PRESET_ID)
+  const basePresetId = useState<string>('theme-base-preset-id', () => DEFAULT_PRESET_ID)
+  const customization = useState<ThemeCustomization>('theme-customization', () => customizationFromDoc(getDefaultPreset().doc))
 
-  const activePreset = computed(() => presets.find(preset => preset.id === activePresetId.value) ?? presets[0]!)
+  const activePreset = computed(() => findPreset(activePresetId.value))
 
-  function applyPreset(id: string, options: { persist?: boolean } = {}): void {
-    const preset = presets.find(item => item.id === id) ?? presets[0]!
+  function applyDoc(doc: ThemePresetDoc): void {
     captureBaseComponents(appConfig)
 
     const ui = appConfig.ui as Record<string, unknown>
     const colors = ui.colors as Record<ColorAlias, string>
     for (const alias of COLOR_ALIASES) {
-      colors[alias] = preset.doc.colors?.[alias] ?? BASE_COLORS[alias]
+      colors[alias] = doc.colors?.[alias] ?? BASE_COLORS[alias]
     }
 
-    const overrides = mergeUi(styleComponents(preset.doc.style), preset.doc.components)
+    const overrides = mergeUi(styleComponents(doc.style), doc.components)
     for (const key of touchedComponents) {
       const base = baseComponents.get(key)
       const override = overrides[key]
@@ -157,33 +196,94 @@ export function useThemePreset() {
       }
     }
 
-    applyStyleTag(buildPresetCss(preset.doc))
-    activePresetId.value = preset.id
+    applyStyleTag(buildPresetCss(doc))
+  }
 
-    if (options.persist !== false && typeof localStorage !== 'undefined') {
-      localStorage.setItem(THEME_PRESET_STORAGE_KEY, preset.id)
+  function persistTheme(): void {
+    if (typeof localStorage === 'undefined') {
+      return
+    }
+    const state: StoredThemeState = {
+      version: THEME_PRESET_STORAGE_VERSION,
+      presetId: activePresetId.value,
+      basePresetId: basePresetId.value,
+      customization: customization.value
+    }
+    localStorage.setItem(THEME_PRESET_STORAGE_KEY, JSON.stringify(state))
+  }
+
+  function selectPreset(id: string, options: { persist?: boolean } = {}): void {
+    const preset = findPreset(id) ?? getDefaultPreset()
+    applyDoc(preset.doc)
+    activePresetId.value = preset.id
+    basePresetId.value = preset.id
+    customization.value = customizationFromDoc(preset.doc)
+
+    if (options.persist !== false) {
+      persistTheme()
     }
   }
 
+  function applyCustom(baseId: string, nextCustomization: ThemeCustomization, options: { persist?: boolean } = {}): void {
+    const basePreset = findPreset(baseId) ?? getDefaultPreset()
+    const doc = buildCustomDoc(basePreset.doc, nextCustomization)
+    applyDoc(doc)
+    activePresetId.value = CUSTOM_PRESET_ID
+    basePresetId.value = basePreset.id
+    customization.value = nextCustomization
+
+    if (options.persist !== false) {
+      persistTheme()
+    }
+  }
+
+  function updateCustomization(patch: Partial<ThemeCustomization>): void {
+    const nextCustomization = { ...customization.value, ...patch }
+    applyCustom(basePresetId.value, nextCustomization)
+  }
+
   function resetTheme(): void {
-    applyPreset(DEFAULT_PRESET_ID)
+    selectPreset(DEFAULT_PRESET_ID)
   }
 
   function initThemePreset(): void {
-    const savedId = typeof localStorage !== 'undefined'
-      ? localStorage.getItem(THEME_PRESET_STORAGE_KEY)
-      : null
-    const validId = savedId && presets.some(preset => preset.id === savedId)
-      ? savedId
-      : DEFAULT_PRESET_ID
-    applyPreset(validId, { persist: false })
+    const saved = readStoredTheme()
+
+    if (!saved) {
+      selectPreset(DEFAULT_PRESET_ID, { persist: false })
+      return
+    }
+
+    if (typeof saved === 'string') {
+      selectPreset(findPreset(saved) ? saved : DEFAULT_PRESET_ID, { persist: false })
+      return
+    }
+
+    if (saved.version !== THEME_PRESET_STORAGE_VERSION || typeof saved.presetId !== 'string') {
+      selectPreset(DEFAULT_PRESET_ID, { persist: false })
+      return
+    }
+
+    if (saved.presetId === CUSTOM_PRESET_ID) {
+      const basePreset = findPreset(saved.basePresetId) ?? getDefaultPreset()
+      const nextCustomization = isValidCustomization(saved.customization)
+        ? saved.customization
+        : customizationFromDoc(basePreset.doc)
+      applyCustom(basePreset.id, nextCustomization, { persist: false })
+      return
+    }
+
+    selectPreset(findPreset(saved.presetId) ? saved.presetId : DEFAULT_PRESET_ID, { persist: false })
   }
 
   return {
     presets,
     activePresetId,
+    basePresetId,
     activePreset,
-    applyPreset,
+    customization,
+    selectPreset,
+    updateCustomization,
     resetTheme,
     initThemePreset
   }

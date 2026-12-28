@@ -53,6 +53,8 @@ class CatechistResponse(BaseModel):
     id: uuid.UUID
     code: str
     full_name: str
+    title_name: str | None = None
+    saint_name: str | None = None
 
 
 class SessionUserResponse(BaseModel):
@@ -207,6 +209,8 @@ def _session_catechist(result: ResolveSessionResult) -> CatechistResponse | None
         id=result.catechist.id,
         code=result.catechist.code,
         full_name=result.catechist.full_name,
+        title_name=result.catechist.title_name,
+        saint_name=result.catechist.saint_name,
     )
 
 

@@ -21,3 +21,5 @@ class CatechistView:
     id: uuid.UUID
     code: str
     full_name: str
+    title_name: str | None
+    saint_name: str | None

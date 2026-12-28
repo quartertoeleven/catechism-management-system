@@ -100,8 +100,78 @@
     "theme": {
       "title": "Giao diện",
       "description": "Chọn bộ màu và kiểu hiển thị cho hệ thống.",
-      "reset": "Khôi phục mặc định",
-      "selected": "Đang sử dụng"
+      "selected": "Đang sử dụng",
+      "customization": {
+        "title": "Tùy chỉnh giao diện",
+        "description": "Điều chỉnh màu sắc, phông chữ và bo góc."
+      },
+      "fields": {
+        "colorMode": "Chế độ hiển thị",
+        "preset": "Kiểu giao diện",
+        "primaryColor": "Màu chính",
+        "neutralColor": "Màu trung tính",
+        "font": "Phông chữ",
+        "radius": "Độ bo góc"
+      },
+      "fieldDescriptions": {
+        "colorMode": "Chọn giao diện sáng, tối hoặc theo cài đặt hệ thống.",
+        "preset": "Bắt đầu từ một bộ màu có sẵn; thay đổi tùy chỉnh sẽ chuyển sang Tùy chọn.",
+        "primaryColor": "Dùng cho nút, liên kết và các thành phần được nhấn mạnh.",
+        "neutralColor": "Dùng cho nền, chữ, viền và các bề mặt giao diện.",
+        "font": "Phông chữ hiển thị cho toàn bộ nội dung.",
+        "radius": "Mức bo tròn của nút, ô nhập và các khung nội dung."
+      },
+      "options": {
+        "custom": "Tùy chọn",
+        "customDescription": "Bộ tùy chỉnh hiện tại.",
+        "default": "Mặc định",
+        "light": "Sáng",
+        "dark": "Tối",
+        "system": "Theo hệ thống"
+      },
+      "radius": {
+        "square": "Vuông góc",
+        "verySmall": "Rất nhỏ",
+        "small": "Nhỏ",
+        "medium": "Vừa",
+        "large": "Lớn",
+        "veryLarge": "Rất lớn"
+      },
+      "palette": {
+        "red": "Đỏ",
+        "orange": "Cam",
+        "amber": "Hổ phách",
+        "yellow": "Vàng",
+        "lime": "Xanh chanh",
+        "green": "Xanh lá",
+        "emerald": "Xanh lục bảo",
+        "teal": "Xanh mòng két",
+        "cyan": "Xanh lơ",
+        "sky": "Xanh da trời",
+        "blue": "Xanh dương",
+        "indigo": "Chàm",
+        "violet": "Tím diên vĩ",
+        "purple": "Tím",
+        "fuchsia": "Hồng cánh sen",
+        "pink": "Hồng",
+        "rose": "Hồng đỏ",
+        "cobalt": "Coban",
+        "carbon": "Cacbon",
+        "clay": "Đất sét",
+        "black": "Đen",
+        "slate": "Xám đá phiến",
+        "gray": "Xám",
+        "zinc": "Xám kẽm",
+        "neutral": "Trung tính",
+        "stone": "Xám đá",
+        "taupe": "Nâu xám",
+        "mauve": "Hồng tím",
+        "mist": "Xám sương mù",
+        "olive": "Xanh ô liu",
+        "cobalt-gray": "Xám coban",
+        "saturated-mauve": "Hồng tím bão hòa",
+        "parchment": "Giấy da"
+      }
     }
   },
   "dictionary": {

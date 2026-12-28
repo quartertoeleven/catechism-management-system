@@ -15,7 +15,12 @@ export const presets: ThemePreset[] = [{
   id: 'default',
   name: 'Mặc định',
   description: 'Giao diện gốc hiện tại.',
-  doc: {}
+  doc: {
+    colors: {
+      primary: 'green',
+      neutral: 'slate'
+    }
+  }
 }, {
   id: 'mono',
   name: 'Đơn sắc',

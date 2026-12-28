@@ -57,6 +57,8 @@ class ResolveSessionCommandHandler(
             id=catechist.id,
             code=catechist.code,
             full_name=catechist.full_name,
+            title_name=catechist.title_name,
+            saint_name=catechist.saint_name,
         )
 
 

@@ -1,0 +1,1 @@
+"""List grades query."""

@@ -1,0 +1,641 @@
+<script setup lang="ts">
+import * as z from 'zod'
+import type { FormSubmitEvent } from '@nuxt/ui'
+import {
+  CalendarDateTime,
+  Time,
+  fromAbsolute,
+  toCalendarDate,
+  toZoned,
+  type DateValue
+} from '@internationalized/date'
+import {
+  createGeneralSchedule,
+  getGeneralSchedule,
+  listScheduleActivityTypes,
+  updateGeneralSchedule,
+  type GeneralScheduleResponse,
+  type ScheduleActivityTypeResponse
+} from '~/generated-client'
+import {
+  GENERAL_SCHEDULE_NAME_MAX_LENGTH,
+  SCHEDULE_TIME_ZONE
+} from '~/utils/general-schedule'
+
+const props = defineProps<{
+  studyYearCode: string
+  schedule: GeneralScheduleResponse | null
+}>()
+
+const emit = defineEmits<{
+  saved: [startAt: string]
+}>()
+
+const open = defineModel<boolean>('open', { required: true })
+
+const { t } = useI18n()
+const toast = useToast()
+
+const NOT_FOUND_STATUS = 404
+const READONLY_STATUS = 409
+const INVALID_PERIOD_STATUS = 422
+
+const formRef = ref<{ submit: () => Promise<void> }>()
+const submitting = ref(false)
+const loadingActivityTypes = ref(false)
+const loadingSchedule = ref(false)
+const activityTypesError = ref(false)
+const scheduleErrorStatus = ref<number | undefined>()
+const activityTypes = ref<ScheduleActivityTypeResponse[]>([])
+const loadedSchedule = ref<GeneralScheduleResponse | null>(null)
+const startDatePickerOpen = ref(false)
+const endDatePickerOpen = ref(false)
+
+const state = shallowReactive({
+  scheduleActivityTypeId: '',
+  name: '',
+  startDate: undefined as DateValue | undefined,
+  startTime: undefined as Time | undefined,
+  hasEnd: false,
+  endDate: undefined as DateValue | undefined,
+  endTime: undefined as Time | undefined,
+  detail: '',
+  isAttendanceCheck: true
+})
+
+const isEdit = computed(() => props.schedule !== null)
+
+const currentSchedule = computed(() => loadedSchedule.value)
+
+const isLoading = computed(
+  () => loadingActivityTypes.value || loadingSchedule.value
+)
+
+const activityTypeItems = computed(() => activityTypes.value
+  .filter(activityType => activityType.is_active
+    || activityType.id === currentSchedule.value?.schedule_activity_type_id)
+  .map(activityType => ({
+    label: `${activityType.code} - ${activityType.name}`,
+    value: activityType.id
+  })))
+
+const title = computed(() => isEdit.value
+  ? t('generalSchedules.form.editTitle')
+  : t('generalSchedules.form.title'))
+
+const description = computed(() => isEdit.value
+  ? t('generalSchedules.form.editDescription')
+  : t('generalSchedules.form.description'))
+
+const submitLabel = computed(() => isEdit.value
+  ? t('generalSchedules.form.save')
+  : t('generalSchedules.form.submit'))
+
+const startDateRequired = z.custom<DateValue>(
+  value => value !== undefined && value !== null,
+  { message: t('generalSchedules.form.validation.startDateRequired') }
+)
+
+const startTimeRequired = z.custom<Time>(
+  value => value !== undefined && value !== null,
+  { message: t('generalSchedules.form.validation.startTimeRequired') }
+)
+
+const schema = computed(() => z.object({
+  scheduleActivityTypeId: z.string()
+    .min(1, t('generalSchedules.form.validation.activityTypeRequired')),
+  name: z.string()
+    .trim()
+    .min(1, t('generalSchedules.form.validation.nameRequired'))
+    .max(
+      GENERAL_SCHEDULE_NAME_MAX_LENGTH,
+      t('generalSchedules.form.validation.nameMax', {
+        max: GENERAL_SCHEDULE_NAME_MAX_LENGTH
+      })
+    ),
+  startDate: startDateRequired,
+  startTime: startTimeRequired,
+  hasEnd: z.boolean(),
+  endDate: z.custom<DateValue | undefined>().optional(),
+  endTime: z.custom<Time | undefined>().optional(),
+  detail: z.string().trim(),
+  isAttendanceCheck: z.boolean()
+}).superRefine((value, context) => {
+  if (!value.hasEnd) {
+    return
+  }
+
+  if (value.endDate === undefined || value.endDate === null) {
+    context.addIssue({
+      code: 'custom',
+      path: ['endDate'],
+      message: t('generalSchedules.form.validation.endDateRequired')
+    })
+    return
+  }
+
+  if (value.endTime === undefined || value.endTime === null) {
+    context.addIssue({
+      code: 'custom',
+      path: ['endTime'],
+      message: t('generalSchedules.form.validation.endTimeRequired')
+    })
+    return
+  }
+
+  const endAt = instantOf(value.endDate, value.endTime)
+  const startAt = instantOf(value.startDate, value.startTime)
+
+  if (endAt < startAt) {
+    context.addIssue({
+      code: 'custom',
+      path: ['endDate'],
+      message: t('generalSchedules.form.validation.endBeforeStart')
+    })
+  }
+}))
+
+type Schema = z.output<typeof schema.value>
+
+const canSubmit = computed(() => !submitting.value
+  && !loadingActivityTypes.value
+  && !loadingSchedule.value
+  && scheduleErrorStatus.value === undefined)
+
+const scheduleErrorTitle = computed(() => scheduleErrorStatus.value === NOT_FOUND_STATUS
+  ? t('generalSchedules.form.scheduleNotFound')
+  : t('generalSchedules.form.scheduleLoadError'))
+
+function instantOf(date: DateValue, time: Time): Date {
+  const dateTime = new CalendarDateTime(
+    date.year,
+    date.month,
+    date.day,
+    time.hour,
+    time.minute
+  )
+  return toZoned(dateTime, SCHEDULE_TIME_ZONE).toDate()
+}
+
+function zonedParts(value: string): { date: DateValue, time: Time } {
+  const zoned = fromAbsolute(new Date(value).getTime(), SCHEDULE_TIME_ZONE)
+  return {
+    date: toCalendarDate(zoned),
+    time: new Time(zoned.hour, zoned.minute)
+  }
+}
+
+function fillForm(schedule: GeneralScheduleResponse): void {
+  state.scheduleActivityTypeId = schedule.schedule_activity_type_id
+  state.name = schedule.name
+  state.detail = schedule.detail ?? ''
+  state.isAttendanceCheck = schedule.is_attendance_check
+
+  const start = zonedParts(schedule.start_at)
+  state.startDate = start.date
+  state.startTime = start.time
+
+  if (schedule.end_at === null) {
+    state.hasEnd = false
+    state.endDate = undefined
+    state.endTime = undefined
+    return
+  }
+
+  const end = zonedParts(schedule.end_at)
+  state.hasEnd = true
+  state.endDate = end.date
+  state.endTime = end.time
+}
+
+function resetForm(): void {
+  state.scheduleActivityTypeId = ''
+  state.name = ''
+  state.startDate = undefined
+  state.startTime = undefined
+  state.hasEnd = false
+  state.endDate = undefined
+  state.endTime = undefined
+  state.detail = ''
+  state.isAttendanceCheck = true
+  startDatePickerOpen.value = false
+  endDatePickerOpen.value = false
+}
+
+function errorStatus(error: unknown): number | undefined {
+  if (typeof error !== 'object' || error === null) {
+    return undefined
+  }
+  const { statusCode, status } = error as {
+    statusCode?: number
+    status?: number
+  }
+  return statusCode ?? status
+}
+
+async function loadActivityTypes(): Promise<void> {
+  loadingActivityTypes.value = true
+  activityTypesError.value = false
+
+  try {
+    const result = await listScheduleActivityTypes({})
+    activityTypes.value = result.items
+  } catch {
+    activityTypesError.value = true
+  } finally {
+    loadingActivityTypes.value = false
+  }
+}
+
+async function loadSchedule(): Promise<void> {
+  const schedule = props.schedule
+  if (schedule === null) {
+    return
+  }
+
+  loadingSchedule.value = true
+  scheduleErrorStatus.value = undefined
+
+  try {
+    const result = await getGeneralSchedule({
+      path: {
+        study_year_code: props.studyYearCode,
+        schedule_id: schedule.id
+      }
+    })
+    loadedSchedule.value = result
+    fillForm(result)
+  } catch (error) {
+    scheduleErrorStatus.value = errorStatus(error) ?? 0
+  } finally {
+    loadingSchedule.value = false
+  }
+}
+
+function retryLoad(): void {
+  void loadActivityTypes()
+  if (props.schedule !== null) {
+    void loadSchedule()
+  }
+}
+
+watch(open, (isOpen) => {
+  if (!isOpen) {
+    return
+  }
+
+  resetForm()
+  loadedSchedule.value = null
+  scheduleErrorStatus.value = undefined
+  if (props.schedule !== null) {
+    void loadSchedule()
+  }
+  void loadActivityTypes()
+})
+
+watch(() => state.hasEnd, (hasEnd) => {
+  if (!hasEnd) {
+    state.endDate = undefined
+    state.endTime = undefined
+  }
+})
+
+async function onSubmit(event: FormSubmitEvent<Schema>): Promise<void> {
+  if (!canSubmit.value) {
+    return
+  }
+
+  submitting.value = true
+
+  try {
+    const endAt = event.data.hasEnd
+      && event.data.endDate !== undefined
+      && event.data.endTime !== undefined
+      ? instantOf(event.data.endDate, event.data.endTime).toISOString()
+      : null
+
+    const body = {
+      schedule_activity_type_id: event.data.scheduleActivityTypeId,
+      name: event.data.name,
+      start_at: instantOf(
+        event.data.startDate,
+        event.data.startTime
+      ).toISOString(),
+      end_at: endAt,
+      detail: event.data.detail === '' ? null : event.data.detail,
+      is_attendance_check: event.data.isAttendanceCheck
+    }
+
+    const saved = isEdit.value && currentSchedule.value !== null
+      ? await updateGeneralSchedule({
+          path: {
+            study_year_code: props.studyYearCode,
+            schedule_id: currentSchedule.value.id
+          },
+          body
+        })
+      : await createGeneralSchedule({
+          path: { study_year_code: props.studyYearCode },
+          body
+        })
+
+    toast.add({
+      title: isEdit.value
+        ? t('generalSchedules.form.updateSuccessTitle')
+        : t('generalSchedules.form.successTitle'),
+      description: isEdit.value
+        ? t('generalSchedules.form.updateSuccess', { name: saved.name })
+        : t('generalSchedules.form.success', { name: saved.name }),
+      color: 'success'
+    })
+
+    open.value = false
+    emit('saved', saved.start_at)
+  } catch (error) {
+    const status = errorStatus(error)
+
+    let description: string | undefined
+    if (status === NOT_FOUND_STATUS) {
+      description = isEdit.value
+        ? t('generalSchedules.form.scheduleNotFound')
+        : t('generalSchedules.form.notFound')
+    } else if (status === READONLY_STATUS) {
+      description = t('generalSchedules.form.readonly')
+    } else if (status === INVALID_PERIOD_STATUS) {
+      description = t('generalSchedules.form.periodInvalid')
+    }
+
+    toast.add({
+      title: isEdit.value
+        ? t('generalSchedules.form.updateError')
+        : t('generalSchedules.form.error'),
+      description,
+      color: 'error'
+    })
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
+<template>
+  <UModal
+    v-model:open="open"
+    :title="title"
+    :description="description"
+    :ui="{ description: 'mt-0.5 text-muted text-sm' }"
+  >
+    <template #body>
+      <div
+        v-if="isLoading"
+        class="space-y-4"
+      >
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="space-y-2">
+            <USkeleton class="h-4 w-24" />
+            <USkeleton class="h-8 w-full" />
+          </div>
+          <div class="space-y-2">
+            <USkeleton class="h-4 w-16" />
+            <USkeleton class="h-8 w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="space-y-2">
+            <USkeleton class="h-4 w-20" />
+            <USkeleton class="h-8 w-full" />
+          </div>
+          <div class="space-y-2">
+            <USkeleton class="h-4 w-16" />
+            <USkeleton class="h-8 w-full" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <USkeleton class="h-4 w-16" />
+          <USkeleton class="h-20 w-full" />
+        </div>
+      </div>
+
+      <UAlert
+        v-else-if="scheduleErrorStatus !== undefined"
+        color="error"
+        variant="subtle"
+        :title="scheduleErrorTitle"
+      >
+        <template #actions>
+          <UButton
+            color="error"
+            variant="outline"
+            :label="t('generalSchedules.retry')"
+            @click="retryLoad"
+          />
+        </template>
+      </UAlert>
+
+      <UAlert
+        v-else-if="activityTypesError"
+        color="error"
+        variant="subtle"
+        :title="t('generalSchedules.form.activityTypesError')"
+      >
+        <template #actions>
+          <UButton
+            color="error"
+            variant="outline"
+            :label="t('generalSchedules.retry')"
+            @click="loadActivityTypes"
+          />
+        </template>
+      </UAlert>
+
+      <UForm
+        v-else
+        ref="formRef"
+        :schema="schema"
+        :state="state"
+        :disabled="submitting"
+        class="space-y-4"
+        @submit="onSubmit"
+      >
+        <UFormField
+          :label="t('generalSchedules.form.activityType')"
+          name="scheduleActivityTypeId"
+          required
+        >
+          <USelect
+            v-model="state.scheduleActivityTypeId"
+            :items="activityTypeItems"
+            :placeholder="t('generalSchedules.form.activityTypePlaceholder')"
+            class="w-full"
+          />
+        </UFormField>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <UFormField
+            :label="t('generalSchedules.form.name')"
+            name="name"
+            required
+          >
+            <UInput
+              v-model="state.name"
+              :placeholder="t('generalSchedules.form.namePlaceholder')"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField name="isAttendanceCheck" class="sm:pb-1.5">
+            <USwitch
+              v-model="state.isAttendanceCheck"
+              :label="t('generalSchedules.form.isAttendanceCheck')"
+            />
+          </UFormField>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <UFormField
+            :label="t('generalSchedules.form.startDate')"
+            name="startDate"
+            required
+          >
+            <UInputDate
+              v-model="state.startDate"
+              class="w-full"
+            >
+              <template #trailing>
+                <UPopover v-model:open="startDatePickerOpen">
+                  <UButton
+                    icon="i-lucide-calendar"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    type="button"
+                    :disabled="submitting"
+                    :aria-label="t('generalSchedules.form.openDatePicker')"
+                  />
+                  <template #content>
+                    <UCalendar
+                      v-model="state.startDate"
+                      class="p-2"
+                      @update:model-value="startDatePickerOpen = false"
+                    />
+                  </template>
+                </UPopover>
+              </template>
+            </UInputDate>
+          </UFormField>
+
+          <UFormField
+            :label="t('generalSchedules.form.startTime')"
+            name="startTime"
+            required
+          >
+            <UInputTime
+              v-model="state.startTime"
+              class="w-full"
+            />
+          </UFormField>
+        </div>
+
+        <UFormField name="hasEnd">
+          <USwitch
+            v-model="state.hasEnd"
+            :label="t('generalSchedules.form.hasEnd')"
+          />
+        </UFormField>
+
+        <div
+          v-if="state.hasEnd"
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        >
+          <UFormField
+            :label="t('generalSchedules.form.endDate')"
+            name="endDate"
+            required
+          >
+            <UInputDate
+              v-model="state.endDate"
+              class="w-full"
+            >
+              <template #trailing>
+                <UPopover v-model:open="endDatePickerOpen">
+                  <UButton
+                    icon="i-lucide-calendar"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    type="button"
+                    :disabled="submitting"
+                    :aria-label="t('generalSchedules.form.openDatePicker')"
+                  />
+                  <template #content>
+                    <UCalendar
+                      v-model="state.endDate"
+                      class="p-2"
+                      @update:model-value="endDatePickerOpen = false"
+                    />
+                  </template>
+                </UPopover>
+              </template>
+            </UInputDate>
+          </UFormField>
+
+          <UFormField
+            :label="t('generalSchedules.form.endTime')"
+            name="endTime"
+            required
+          >
+            <UInputTime
+              v-model="state.endTime"
+              class="w-full"
+            />
+          </UFormField>
+        </div>
+
+        <UFormField
+          :label="t('generalSchedules.form.detail')"
+          name="detail"
+        >
+          <UTextarea
+            v-model="state.detail"
+            :placeholder="t('generalSchedules.form.detailPlaceholder')"
+            :rows="3"
+            class="w-full"
+          />
+        </UFormField>
+
+        <AuditTrail
+          v-if="isEdit && currentSchedule"
+          :created-at="currentSchedule.created_at"
+          :created-by="currentSchedule.created_by"
+          :created-by-name="currentSchedule.created_by_name"
+          :updated-at="currentSchedule.updated_at"
+          :updated-by="currentSchedule.updated_by"
+          :updated-by-name="currentSchedule.updated_by_name"
+        />
+      </UForm>
+    </template>
+
+    <template #footer>
+      <div class="flex w-full justify-end gap-2">
+        <UButton
+          :label="t('generalSchedules.form.cancel')"
+          color="neutral"
+          variant="subtle"
+          :disabled="submitting"
+          @click="open = false"
+        />
+        <UButton
+          :label="submitLabel"
+          color="primary"
+          variant="solid"
+          type="button"
+          :loading="submitting"
+          :disabled="!canSubmit"
+          @click="formRef?.submit()"
+        />
+      </div>
+    </template>
+  </UModal>
+</template>

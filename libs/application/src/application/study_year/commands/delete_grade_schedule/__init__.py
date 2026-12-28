@@ -1,0 +1,1 @@
+"""Grade schedule deletion command."""

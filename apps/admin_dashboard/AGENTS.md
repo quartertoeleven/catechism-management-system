@@ -13,6 +13,11 @@ This directory contains the source code for the Admin Dashboard of the Catechism
 - @nuxtjs/i18n for i18n
 - ESLint for linting
 
+# Behavior guidelines
+
+- Please use the `nuxt` and `nuxt-ui` mcp when there are needs to see how a Nuxt feature or NuxtUI components works.
+
+
 # Coding guidelines
 
 - Do not hard code display strings, always use 18n.

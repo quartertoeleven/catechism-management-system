@@ -30,6 +30,11 @@ class StudyYear(BaseEntity):
         if self.is_current:
             raise StudyYearCurrentError(self.id)
 
+    def ensure_can_be_modified(self) -> None:
+        """Raise when the study year cannot receive changes."""
+        if self.is_readonly:
+            raise StudyYearReadonlyError(self.id)
+
     def ensure_can_be_set_current(self) -> None:
         """Raise when this study year cannot become the current year."""
         if self.is_readonly:

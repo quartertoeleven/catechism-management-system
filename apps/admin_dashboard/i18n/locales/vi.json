@@ -42,17 +42,275 @@
       "suggested": "Màu gợi ý",
       "refreshSuggested": "Gợi ý màu khác",
       "selectColor": "Chọn màu {color}"
+    },
+    "catechistPicker": {
+      "placeholder": "Chọn giáo lý viên",
+      "searchPlaceholder": "Tìm giáo lý viên...",
+      "searching": "Đang tìm kiếm",
+      "loadError": "Không thể tải danh sách giáo lý viên.",
+      "minChars": "Nhập ít nhất {count} ký tự để tìm kiếm.",
+      "noResults": "Không tìm thấy giáo lý viên."
     }
   },
   "navigation": {
     "groups": {
       "deprecated": "(sẽ xoá)",
-      "admin": "Khu vực quản trị"
+      "admin": "Khu vực quản trị",
+      "studyYear": "Năm học",
+      "grade": "Khối"
     },
     "items": {
       "manageMasterData": "Quản lý dữ liệu gốc",
       "scheduleActivityTypes": "Loại hoạt động",
-      "studyYears": "Năm học"
+      "studyYears": "Năm học",
+      "grades": "Khối & Lớp",
+      "schedules": "Lịch sinh hoạt",
+      "generalSchedule": "Lịch chung",
+      "gradeSchedule": "Lịch khối",
+      "generalSchedules": "Lịch sinh hoạt chung",
+      "gradesList": "Danh sách khối lớp",
+      "gradeSchedules": "Lịch sinh hoạt khối"
+    }
+  },
+  "gradeSchedules": {
+    "title": "Lịch sinh hoạt khối",
+    "add": "Thêm mới",
+    "filters": {
+      "nameLabel": "Tìm theo tên hoạt động",
+      "namePlaceholder": "Tìm theo tên hoạt động",
+      "activityTypeLabel": "Lọc theo loại hoạt động",
+      "activityTypePlaceholder": "Chọn loại hoạt động"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "deleteDialog": {
+      "title": "Xoá hoạt động",
+      "description": "Bạn có chắc muốn xoá hoạt động này? Hành động này không thể hoàn tác.",
+      "activityNameLabel": "Tên hoạt động",
+      "activityTypeLabel": "Loại hoạt động",
+      "timeLabel": "Thời gian",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá hoạt động",
+      "success": "Đã xoá hoạt động \"{name}\".",
+      "error": "Không thể xoá hoạt động.",
+      "notFound": "Hoạt động không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể xoá hoạt động."
+    },
+    "noCurrentStudyYear": "Chưa có năm học hiện tại.",
+    "selectGradeTitle": "Chọn khối",
+    "selectGradeDescription": "Vui lòng chọn khối để xem lịch sinh hoạt.",
+    "gradePicker": {
+      "label": "Chọn khối",
+      "selectedLabel": "Khối đang chọn:",
+      "placeholder": "Chọn khối",
+      "optionLabel": "{name} ({code})"
+    },
+    "columns": {
+      "month": "Tháng",
+      "date": "Ngày",
+      "time": "Thời gian",
+      "activity": "Hoạt động"
+    },
+    "timeFrom": "Từ {time}",
+    "separator": "-",
+    "monthLabel": "Tháng {month} - {year}",
+    "expandMonth": "Mở rộng tháng",
+    "collapseMonth": "Thu gọn tháng",
+    "weekdays": {
+      "sunday": "Chúa Nhật"
+    },
+    "loading": "Đang tải lịch sinh hoạt.",
+    "empty": "Chưa có hoạt động nào.",
+    "error": "Không thể tải lịch sinh hoạt.",
+    "gradesError": "Không thể tải danh sách khối.",
+    "retry": "Thử lại",
+    "form": {
+      "title": "Thêm hoạt động",
+      "description": "Tạo một hoạt động mới cho lịch sinh hoạt khối.",
+      "editTitle": "Sửa hoạt động",
+      "editDescription": "Cập nhật thông tin hoạt động.",
+      "activityType": "Loại hoạt động",
+      "activityTypePlaceholder": "Chọn loại hoạt động",
+      "name": "Tên hoạt động",
+      "namePlaceholder": "VD: Sinh hoạt giáo lý",
+      "startDate": "Ngày bắt đầu",
+      "startTime": "Giờ bắt đầu",
+      "openDatePicker": "Chọn từ lịch",
+      "hasEnd": "Có giờ kết thúc",
+      "endDate": "Ngày kết thúc",
+      "endTime": "Giờ kết thúc",
+      "detail": "Chi tiết",
+      "detailPlaceholder": "Ghi chú thêm (không bắt buộc)",
+      "isAttendanceCheck": "Điểm danh",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm hoạt động",
+      "success": "Đã thêm hoạt động \"{name}\".",
+      "error": "Không thể thêm hoạt động.",
+      "updateSuccessTitle": "Đã cập nhật hoạt động",
+      "updateSuccess": "Đã cập nhật hoạt động \"{name}\".",
+      "updateError": "Không thể cập nhật hoạt động.",
+      "generalSchedule": "Hoạt động từ lịch chung",
+      "generalSchedulePlaceholder": "Tìm và chọn hoạt động từ lịch chung",
+      "generalScheduleHint": "Chọn hoạt động từ lịch chung để liên kết và tự động điền thông tin, hoặc bỏ trống để tạo hoạt động riêng cho khối. Bạn vẫn có thể chỉnh sửa sau khi chọn.",
+      "generalSchedulesError": "Không thể tải lịch chung.",
+      "notFound": "Năm học, khối hoặc loại hoạt động không còn tồn tại.",
+      "scheduleNotFound": "Hoạt động không còn tồn tại.",
+      "scheduleLoadError": "Không thể tải thông tin hoạt động.",
+      "readonly": "Năm học đã bị khoá, không thể thêm hoạt động.",
+      "periodInvalid": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+      "activityTypesError": "Không thể tải loại hoạt động.",
+      "validation": {
+        "activityTypeRequired": "Vui lòng chọn loại hoạt động.",
+        "nameRequired": "Vui lòng nhập tên hoạt động.",
+        "nameMax": "Tên hoạt động không được vượt quá {max} ký tự.",
+        "startDateRequired": "Vui lòng chọn ngày bắt đầu.",
+        "startTimeRequired": "Vui lòng chọn giờ bắt đầu.",
+        "endDateRequired": "Vui lòng chọn ngày kết thúc.",
+        "endTimeRequired": "Vui lòng chọn giờ kết thúc.",
+        "endBeforeStart": "Thời gian kết thúc phải sau thời gian bắt đầu."
+      }
+    },
+    "sync": {
+      "menuItem": "Đồng bộ lịch chung",
+      "menuLabel": "Mở menu",
+      "title": "Đồng bộ lịch sinh hoạt khối",
+      "dateRange": "Khoảng thời gian",
+      "dateRangeAll": "Tất cả",
+      "clearRange": "Xoá khoảng thời gian",
+      "activityTypes": "Loại hoạt động",
+      "activityTypesPlaceholder": "Chọn loại hoạt động",
+      "activityTypesLoadError": "Không thể tải loại hoạt động.",
+      "syncFields": "Thông tin cần đồng bộ",
+      "syncFieldsHint": "Chỉ áp dụng khi cập nhật hoạt động đã có trong lịch khối.",
+      "fields": {
+        "name": "Tên hoạt động",
+        "startTime": "Thời gian bắt đầu",
+        "endTime": "Thời gian kết thúc",
+        "detail": "Chi tiết / ghi chú"
+      },
+      "newFieldsTitle": "Thông tin cho hoạt động tạo mới",
+      "newFieldsHint": "Áp dụng khi tạo mới hoạt động chưa có trong lịch khối. Ngoài các lựa chọn dưới đây, các thông tin khác được tạo theo lịch chung.",
+      "newFields": {
+        "endTime": "Thời gian kết thúc",
+        "detail": "Chi tiết / ghi chú"
+      },
+      "cancel": "Huỷ",
+      "submit": "Đồng bộ",
+      "success": "Đã đồng bộ lịch sinh hoạt khối. Đã tạo {created} hoạt động, cập nhật {updated} hoạt động.",
+      "failed": "Không thể đồng bộ lịch sinh hoạt.",
+      "notFound": "Năm học hoặc khối không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể đồng bộ.",
+      "periodInvalid": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+      "validation": {
+        "activityTypesRequired": "Vui lòng chọn ít nhất một loại hoạt động."
+      }
+    },
+    "bulkTime": {
+      "menuItem": "Cập nhật thời gian hàng loạt",
+      "title": "Cập nhật thời gian hàng loạt",
+      "activityType": "Loại hoạt động",
+      "activityTypePlaceholder": "Chọn loại hoạt động",
+      "activityTypesLoadError": "Không thể tải loại hoạt động.",
+      "startTime": "Giờ bắt đầu",
+      "endTime": "Giờ kết thúc",
+      "endModeLabel": "Xử lý thời gian kết thúc",
+      "endMode": {
+        "keep": "Giữ nguyên thời gian kết thúc hiện có",
+        "update": "Cập nhật thời gian kết thúc"
+      },
+      "endDateTimeHint": "Để trống giờ kết thúc để xoá thời gian kết thúc.",
+      "clearEndTime": "Xoá thời gian kết thúc",
+      "note": "Chỉ giờ bắt đầu và kết thúc được cập nhật; mỗi hoạt động giữ nguyên ngày của nó. Các thông tin khác giữ nguyên.",
+      "cancel": "Huỷ",
+      "submit": "Cập nhật",
+      "success": "Đã cập nhật thời gian cho {count} hoạt động.",
+      "failed": "Không thể cập nhật thời gian hàng loạt.",
+      "notFound": "Năm học, khối hoặc loại hoạt động không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể cập nhật.",
+      "periodInvalid": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+      "validation": {
+        "activityTypeRequired": "Vui lòng chọn loại hoạt động.",
+        "startTimeRequired": "Vui lòng chọn giờ bắt đầu."
+      }
+    }
+  },
+  "grades": {
+    "title": "Khối & Lớp",
+    "listTitle": "Danh sách khối",
+    "add": "Thêm khối mới",
+    "loading": "Đang tải danh sách khối.",
+    "empty": "Chưa có khối nào.",
+    "error": "Không thể tải danh sách khối.",
+    "retry": "Thử lại",
+    "noCurrentStudyYear": "Chưa có năm học hiện tại.",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "unitsPanel": {
+      "title": "Danh sách lớp trong khối {name}",
+      "empty": "Vui lòng chọn khối để xem danh sách lớp."
+    },
+    "form": {
+      "title": "Thêm khối",
+      "description": "Tạo một khối mới cho năm học hiện tại.",
+      "editTitle": "Sửa khối",
+      "editDescription": "Cập nhật thông tin khối.",
+      "code": "Mã khối",
+      "codePlaceholder": "VD: 1A",
+      "name": "Tên khối",
+      "namePlaceholder": "VD: Khối 1 - Lớp A",
+      "leader": "Trưởng khối",
+      "viceLeader": "Phó khối",
+      "secretary": "Thư ký",
+      "treasurer": "Thủ quỹ",
+      "catechistPlaceholder": "Chọn giáo lý viên",
+      "none": "Không chọn",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm khối",
+      "success": "Đã thêm khối \"{name}\".",
+      "error": "Không thể thêm khối.",
+      "updateSuccessTitle": "Đã cập nhật khối",
+      "updateSuccess": "Đã cập nhật khối \"{name}\".",
+      "updateError": "Không thể cập nhật khối.",
+      "notFound": "Năm học hoặc giáo lý viên không còn tồn tại.",
+      "updateNotFound": "Khối, năm học hoặc giáo lý viên không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể thêm khối.",
+      "updateReadonly": "Năm học đã bị khoá, không thể cập nhật khối.",
+      "codeTooLong": "Mã khối vượt quá độ dài cho phép.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "catechistsError": "Không thể tải danh sách giáo lý viên.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã khối.",
+        "codeMax": "Mã khối không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên khối.",
+        "nameMax": "Tên khối không được vượt quá {max} ký tự.",
+        "leaderRequired": "Vui lòng chọn trưởng khối.",
+        "viceLeaderRequired": "Vui lòng chọn phó khối."
+      }
+    },
+    "deleteDialog": {
+      "title": "Xoá khối",
+      "description": "Bạn có chắc muốn xoá khối này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá khối",
+      "success": "Đã xoá khối \"{name}\".",
+      "error": "Không thể xoá khối.",
+      "notFound": "Khối không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể xoá khối."
     }
   },
   "scheduleActivityTypes": {
@@ -114,6 +372,13 @@
       "error": "Không thể xoá loại hoạt động.",
       "notFound": "Loại hoạt động không còn tồn tại."
     }
+  },
+  "studyYearPicker": {
+    "label": "Chọn năm học",
+    "loading": "Đang tải năm học...",
+    "empty": "Chưa có năm học",
+    "error": "Không thể tải năm học.",
+    "current": "Năm hiện tại"
   },
   "studyYears": {
     "title": "Năm học",
@@ -208,6 +473,98 @@
       "notFound": "Năm học không còn tồn tại.",
       "current": "Không thể khoá năm học đang hiện tại.",
       "error": "Không thể thay đổi trạng thái khoá."
+    }
+  },
+  "generalSchedules": {
+    "title": "Lịch sinh hoạt chung",
+    "add": "Thêm mới",
+    "filters": {
+      "nameLabel": "Tìm theo tên hoạt động",
+      "namePlaceholder": "Tìm theo tên hoạt động",
+      "activityTypeLabel": "Lọc theo loại hoạt động",
+      "activityTypePlaceholder": "Chọn loại hoạt động"
+    },
+    "deleteDialog": {
+      "title": "Xoá hoạt động",
+      "description": "Bạn có chắc muốn xoá hoạt động này? Hành động này không thể hoàn tác.",
+      "activityNameLabel": "Tên hoạt động",
+      "activityTypeLabel": "Loại hoạt động",
+      "timeLabel": "Thời gian",
+      "unlinkWarning": "Hành động này sẽ gỡ liên kết với tất cả lịch sinh hoạt khối liên quan.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá hoạt động",
+      "success": "Đã xoá hoạt động \"{name}\".",
+      "error": "Không thể xoá hoạt động.",
+      "notFound": "Hoạt động không còn tồn tại.",
+      "readonly": "Năm học đã bị khoá, không thể xoá hoạt động."
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "noCurrentStudyYear": "Chưa có năm học hiện tại.",
+    "columns": {
+      "month": "Tháng",
+      "date": "Ngày",
+      "time": "Thời gian",
+      "activity": "Hoạt động"
+    },
+    "timeFrom": "Từ {time}",
+    "separator": "-",
+    "monthLabel": "Tháng {month} - {year}",
+    "expandMonth": "Mở rộng tháng",
+    "collapseMonth": "Thu gọn tháng",
+    "weekdays": {
+      "sunday": "Chúa Nhật"
+    },
+    "loading": "Đang tải lịch sinh hoạt.",
+    "empty": "Chưa có hoạt động nào.",
+    "error": "Không thể tải lịch sinh hoạt.",
+    "retry": "Thử lại",
+    "form": {
+      "title": "Thêm hoạt động",
+      "description": "Tạo một hoạt động mới cho lịch sinh hoạt.",
+      "editTitle": "Sửa hoạt động",
+      "editDescription": "Cập nhật thông tin hoạt động.",
+      "activityType": "Loại hoạt động",
+      "activityTypePlaceholder": "Chọn loại hoạt động",
+      "name": "Tên hoạt động",
+      "namePlaceholder": "VD: Sinh hoạt giáo lý",
+      "startDate": "Ngày bắt đầu",
+      "startTime": "Giờ bắt đầu",
+      "openDatePicker": "Chọn từ lịch",
+      "hasEnd": "Có giờ kết thúc",
+      "endDate": "Ngày kết thúc",
+      "endTime": "Giờ kết thúc",
+      "detail": "Chi tiết",
+      "detailPlaceholder": "Ghi chú thêm (không bắt buộc)",
+      "isAttendanceCheck": "Điểm danh",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm hoạt động",
+      "success": "Đã thêm hoạt động \"{name}\".",
+      "error": "Không thể thêm hoạt động.",
+      "updateSuccessTitle": "Đã cập nhật hoạt động",
+      "updateSuccess": "Đã cập nhật hoạt động \"{name}\".",
+      "updateError": "Không thể cập nhật hoạt động.",
+      "notFound": "Năm học hoặc loại hoạt động không còn tồn tại.",
+      "scheduleNotFound": "Hoạt động không còn tồn tại.",
+      "scheduleLoadError": "Không thể tải thông tin hoạt động.",
+      "readonly": "Năm học đã bị khoá, không thể thêm hoạt động.",
+      "periodInvalid": "Thời gian kết thúc phải sau thời gian bắt đầu.",
+      "activityTypesError": "Không thể tải loại hoạt động.",
+      "validation": {
+        "activityTypeRequired": "Vui lòng chọn loại hoạt động.",
+        "nameRequired": "Vui lòng nhập tên hoạt động.",
+        "nameMax": "Tên hoạt động không được vượt quá {max} ký tự.",
+        "startDateRequired": "Vui lòng chọn ngày bắt đầu.",
+        "startTimeRequired": "Vui lòng chọn giờ bắt đầu.",
+        "endDateRequired": "Vui lòng chọn ngày kết thúc.",
+        "endTimeRequired": "Vui lòng chọn giờ kết thúc.",
+        "endBeforeStart": "Thời gian kết thúc phải sau thời gian bắt đầu."
+      }
     }
   }
 }

@@ -18,7 +18,7 @@ from infrastructure.persistence.seeding.constants import (
     SEED_ACTOR,
 )
 
-CONFLICT_COLUMNS: Final[tuple[str, ...]] = ("code",)
+CONFLICT_COLUMNS: Final[tuple[str, ...]] = ("id",)
 
 SEED_TIMEZONE: Final[timezone] = timezone(timedelta(hours=7))
 SEED_TIMESTAMP: Final[datetime] = datetime(
@@ -45,7 +45,7 @@ class CatechistSeed:
 CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     CatechistSeed(
         id=uuid.UUID("01a20854-f91f-7e79-8e88-d8a69726531a"),
-        code="glv-nqm",
+        code="GLV-NQM",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-0197f0fb928b"),
         saint_name="Phêrô",
         first_name="Minh",
@@ -57,7 +57,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aeec5485bd2b"),
-        code="glv-ntl",
+        code="GLV-NTL",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-01986cf648b3"),
         saint_name="Maria",
         first_name="Lan",
@@ -69,7 +69,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aeed6f1a3fac"),
-        code="glv-tvh",
+        code="GLV-TVH",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-0197f0fb928b"),
         saint_name="Giuse",
         first_name="Hùng",
@@ -81,7 +81,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aeeefb021694"),
-        code="glv-lta",
+        code="GLV-LTA",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-01986cf648b3"),
         saint_name="Anna",
         first_name="Anh",
@@ -93,7 +93,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aeef10264fc7"),
-        code="glv-ptt",
+        code="GLV-PTT",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-0197f0fb928b"),
         saint_name="Gioan",
         first_name="Tuấn",
@@ -105,7 +105,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aef0e4081fa9"),
-        code="glv-htt",
+        code="GLV-HTT",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-01986cf648b3"),
         saint_name="Têrêsa",
         first_name="Thảo",
@@ -117,7 +117,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aef12b6e354f"),
-        code="glv-hvd",
+        code="GLV-HVD",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-0197f0fb928b"),
         saint_name="Phaolô",
         first_name="Đức",
@@ -129,7 +129,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aef26db9e8d7"),
-        code="glv-vtm",
+        code="GLV-VTM",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-01986cf648b3"),
         saint_name="Monica",
         first_name="My",
@@ -141,7 +141,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aef3aef6fb27"),
-        code="glv-dqk",
+        code="GLV-DQK",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-0197f0fb928b"),
         saint_name="Antôn",
         first_name="Khánh",
@@ -153,7 +153,7 @@ CATECHIST_SEEDS: Final[tuple[CatechistSeed, ...]] = (
     ),
     CatechistSeed(
         id=uuid.UUID("01a2bad3-f498-77ab-9556-aef4c2e1b8d0"),
-        code="glv-btn",
+        code="GLV-BTN",
         title_id=uuid.UUID("01a207d7-491a-7063-82fc-01986cf648b3"),
         saint_name="Catarina",
         first_name="Nga",
@@ -196,6 +196,7 @@ class CatechistSeeder(Seeder):
         statement = statement.on_conflict_do_update(
             index_elements=CONFLICT_COLUMNS,
             set_={
+                "code": statement.excluded.code,
                 "title_id": statement.excluded.title_id,
                 "saint_name": statement.excluded.saint_name,
                 "first_name": statement.excluded.first_name,

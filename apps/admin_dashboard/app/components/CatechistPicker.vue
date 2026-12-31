@@ -32,6 +32,8 @@ interface CatechistOption {
 
 const SEARCH_DEBOUNCE_MS = 250
 const MIN_SEARCH_LENGTH = 2
+const SEARCH_PAGE_SIZE = 20
+const HYDRATE_PAGE_SIZE = 1
 const LOAD_ERROR_TOAST_ID = 'catechist-picker-load-error'
 
 const model = defineModel<string | null>({ default: null })
@@ -152,7 +154,8 @@ async function hydrateSelected(id: string): Promise<void> {
     const result = await listCatechists({
       query: {
         ids: [id],
-        include_inactive: true
+        include_inactive: true,
+        page_size: HYDRATE_PAGE_SIZE
       }
     })
     if (requestId !== hydrationRequestId || model.value !== id) {
@@ -251,7 +254,10 @@ async function runSearch(term: string): Promise<void> {
 
   try {
     const result = await listCatechists({
-      query: { query: normalized }
+      query: {
+        query: normalized,
+        page_size: SEARCH_PAGE_SIZE
+      }
     })
     if (requestId !== searchRequestId) {
       return

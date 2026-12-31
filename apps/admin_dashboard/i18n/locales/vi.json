@@ -84,7 +84,8 @@
       "classAttendance": "Điểm danh",
       "classExams": "Điểm kiểm tra",
       "catechists": "Giáo lý viên",
-      "students": "Học viên"
+      "students": "Học viên",
+      "contactTypes": "Loại liên hệ"
     }
   },
   "gradeExams": {
@@ -177,7 +178,211 @@
   "dictionary": {
     "catechists": {
       "title": "Giáo lý viên",
-      "empty": "Chưa có giáo lý viên nào."
+      "empty": "Chưa có giáo lý viên nào.",
+      "loading": "Đang tải danh sách giáo lý viên",
+      "error": "Không thể tải danh sách giáo lý viên.",
+      "retry": "Thử lại",
+      "noCurrentUnits": "Chưa phân công",
+      "pageSize": "Số dòng mỗi trang",
+      "searchLabel": "Tìm theo mã hoặc họ tên",
+      "searchPlaceholder": "Tìm theo mã hoặc họ tên...",
+      "filters": {
+        "statusLabel": "Trạng thái",
+        "assignmentLabel": "Phân công",
+        "statusPrefix": "Trạng thái:",
+        "assignmentPrefix": "Phân công:",
+        "all": "Tất cả",
+        "assigned": "Đã phân công",
+        "unassigned": "Chưa phân công"
+      },
+      "columns": {
+        "code": "Mã",
+        "title": "Chức danh",
+        "saintName": "Tên thánh",
+        "fullName": "Tên thánh & họ tên",
+        "currentUnits": "Lớp hiện tại",
+        "isActive": "Trạng thái"
+      },
+      "actions": {
+        "menuLabel": "Thao tác",
+        "activate": "Kích hoạt",
+        "deactivate": "Tạm ngưng",
+        "assignUnits": "Phân công lớp"
+      },
+      "activeDialog": {
+        "activateTitle": "Kích hoạt giáo lý viên",
+        "deactivateTitle": "Tạm ngưng giáo lý viên",
+        "activateDescription": "Giáo lý viên sẽ có thể được phân công lớp trở lại. Bạn có chắc muốn tiếp tục?",
+        "deactivateDescription": "Giáo lý viên sẽ không thể được phân công lớp mới. Các phân công lớp hiện tại được giữ nguyên. Bạn có chắc muốn tiếp tục?",
+        "cancel": "Huỷ",
+        "activateConfirm": "Kích hoạt",
+        "deactivateConfirm": "Tạm ngưng",
+        "activateSuccessTitle": "Đã kích hoạt giáo lý viên",
+        "deactivateSuccessTitle": "Đã tạm ngưng giáo lý viên",
+        "activateSuccess": "Đã kích hoạt giáo lý viên \"{name}\".",
+        "deactivateSuccess": "Đã tạm ngưng giáo lý viên \"{name}\".",
+        "notFound": "Giáo lý viên không còn tồn tại.",
+        "error": "Không thể thay đổi trạng thái giáo lý viên."
+      },
+      "unitsDialog": {
+        "title": "Phân công lớp",
+        "description": "Chọn một hoặc nhiều lớp trong năm học {studyYear} cho giáo lý viên này.",
+        "catechistLabel": "Giáo lý viên",
+        "studyYearLabel": "Năm học",
+        "unitsLabel": "Lớp",
+        "unitsPlaceholder": "Chọn lớp",
+        "clearAll": "Bỏ chọn tất cả",
+        "noUnits": "Chưa có lớp nào trong năm học này.",
+        "loadError": "Không thể tải danh sách lớp.",
+        "retry": "Thử lại",
+        "cancel": "Huỷ",
+        "save": "Lưu phân công",
+        "successTitle": "Đã cập nhật phân công",
+        "success": "Đã cập nhật phân công lớp cho giáo lý viên \"{name}\".",
+        "notFound": "Năm học, giáo lý viên hoặc lớp không còn tồn tại.",
+        "readonly": "Năm học đã bị khoá, không thể phân công lớp.",
+        "inactive": "Giáo lý viên đang tạm ngưng, không thể phân công lớp.",
+        "error": "Không thể cập nhật phân công lớp."
+      },
+      "detail": {
+        "title": "Giáo lý viên {code}",
+        "profileTitleSuffix": "Hồ sơ giáo lý viên",
+        "back": "Quay lại danh sách"
+      },
+      "profile": {
+        "edit": "Chỉnh sửa",
+        "cancel": "Huỷ",
+        "save": "Lưu thay đổi",
+        "notUpdated": "Chưa cập nhật",
+        "openDatePicker": "Chọn từ lịch",
+        "titles": {
+          "CHA": "Cha",
+          "SO": "Sơ",
+          "ANH": "Anh",
+          "CHI": "Chị"
+        },
+        "genders": {
+          "MALE": "Nam",
+          "FEMALE": "Nữ"
+        },
+        "avatar": {
+          "imageAlt": "Ảnh đại diện của {name}",
+          "change": "Đổi ảnh đại diện",
+          "remove": "Xoá ảnh",
+          "loadError": "Không thể tải ảnh đại diện.",
+          "invalidType": "Chỉ chấp nhận ảnh PNG, JPG hoặc JPEG.",
+          "invalidSize": "Kích thước ảnh không được vượt quá 10 MB.",
+          "uploadSuccessTitle": "Đã cập nhật ảnh đại diện",
+          "uploadSuccess": "Ảnh đại diện của giáo lý viên đã được cập nhật.",
+          "uploadErrorTitle": "Không thể cập nhật ảnh đại diện",
+          "invalidImage": "Tệp ảnh không hợp lệ.",
+          "tooLarge": "Ảnh đại diện vượt quá dung lượng cho phép.",
+          "notFound": "Giáo lý viên không còn tồn tại.",
+          "removeSuccessTitle": "Đã xoá ảnh đại diện",
+          "removeSuccess": "Ảnh đại diện của giáo lý viên đã được xoá.",
+          "removeErrorTitle": "Không thể xoá ảnh đại diện",
+          "crop": {
+            "title": "Cắt ảnh đại diện",
+            "description": "Kéo để căn chỉnh và dùng thanh trượt để thu phóng ảnh.",
+            "zoom": "Thu phóng",
+            "previewAlt": "Xem trước ảnh đại diện",
+            "loading": "Đang xử lý ảnh...",
+            "cancel": "Huỷ",
+            "confirm": "Cập nhật ảnh",
+            "decodeError": "Không thể đọc tệp ảnh. Vui lòng chọn ảnh PNG hoặc JPEG khác.",
+            "encodeError": "Không thể xử lý ảnh đại diện."
+          }
+        },
+        "personal": {
+          "title": "Thông tin cá nhân",
+          "successTitle": "Đã cập nhật thông tin cá nhân",
+          "success": "Thông tin cá nhân của giáo lý viên đã được cập nhật.",
+          "fields": {
+            "code": "Mã giáo lý viên",
+            "title": "Danh xưng",
+            "saintName": "Tên thánh",
+            "lastName": "Họ",
+            "middleName": "Tên đệm",
+            "firstName": "Tên",
+            "gender": "Giới tính",
+            "dateOfBirth": "Ngày sinh",
+            "patronSaintDay": "Ngày bổn mạng"
+          },
+          "placeholders": {
+            "saintName": "VD: Giuse",
+            "lastName": "VD: Nguyễn",
+            "middleName": "VD: Văn",
+            "firstName": "VD: Minh",
+            "patronSaintDay": "VD: 19/03"
+          },
+          "validation": {
+            "titleRequired": "Vui lòng chọn danh xưng.",
+            "lastNameRequired": "Vui lòng nhập họ.",
+            "firstNameRequired": "Vui lòng nhập tên.",
+            "genderRequired": "Vui lòng chọn giới tính.",
+            "patronSaintDayInvalid": "Ngày bổn mạng không hợp lệ (định dạng dd/mm)."
+          }
+        },
+        "contact": {
+          "title": "Thông tin liên hệ",
+          "successTitle": "Đã cập nhật thông tin liên hệ",
+          "success": "Thông tin liên hệ của giáo lý viên đã được cập nhật.",
+          "fields": {
+            "address1": "Địa chỉ 1",
+            "address2": "Địa chỉ 2",
+            "contacts": "Liên hệ"
+          },
+          "columns": {
+            "type": "Loại liên hệ",
+            "value": "Thông tin liên hệ",
+            "primary": "Chính"
+          },
+          "addressPlaceholders": {
+            "address1": "Số nhà, tên đường, khu phố",
+            "address2": "Phường, xã, quận, huyện, tỉnh, thành phố"
+          },
+          "addContact": "Thêm liên hệ",
+          "removeContact": "Xoá liên hệ",
+          "primary": "Chính",
+          "noContacts": "Chưa có thông tin liên hệ.",
+          "types": {
+            "PHONE": "Điện thoại",
+            "EMAIL": "Email",
+            "OTHER": "Khác"
+          },
+          "placeholders": {
+            "PHONE": "VD: 0901 234 567",
+            "EMAIL": "VD: ten{'@'}example.com",
+            "OTHER": "Thông tin liên hệ"
+          },
+          "validation": {
+            "contactValueRequired": "Vui lòng nhập thông tin liên hệ.",
+            "emailInvalid": "Email không hợp lệ.",
+            "contactTypeRequired": "Vui lòng chọn loại liên hệ."
+          },
+          "unknownType": "Không xác định"
+        },
+        "sacraments": {
+          "title": "Thông tin bí tích & giáo lý",
+          "successTitle": "Đã cập nhật thông tin bí tích & giáo lý",
+          "success": "Thông tin bí tích và giáo lý của giáo lý viên đã được cập nhật.",
+          "fields": {
+            "baptismDate": "Ngày rửa tội",
+            "confirmationDate": "Ngày thêm sức",
+            "catechismGraduationDate": "Ngày tốt nghiệp giáo lý",
+            "catechistPromiseDate": "Ngày tuyên hứa giáo lý viên"
+          }
+        },
+        "loading": "Đang tải hồ sơ giáo lý viên.",
+        "loadError": "Không thể tải hồ sơ giáo lý viên.",
+        "retry": "Thử lại",
+        "saveError": "Không thể cập nhật hồ sơ giáo lý viên.",
+        "notFound": "Giáo lý viên không còn tồn tại."
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "inactive": "Tạm ngưng"
+      }
     },
     "students": {
       "title": "Học viên",
@@ -517,6 +722,88 @@
       "error": "Không thể xoá lớp.",
       "notFound": "Lớp không còn tồn tại.",
       "readonly": "Năm học đã bị khoá, không thể xoá lớp."
+    }
+  },
+  "contactTypes": {
+    "title": "Loại liên hệ",
+    "add": "Thêm mới",
+    "columns": {
+      "code": "Mã",
+      "name": "Tên",
+      "icon": "Biểu tượng",
+      "isActive": "Trạng thái"
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động"
+    },
+    "actions": {
+      "edit": "Sửa",
+      "delete": "Xoá"
+    },
+    "form": {
+      "title": "Thêm loại liên hệ",
+      "description": "Tạo một loại liên hệ mới.",
+      "editTitle": "Sửa loại liên hệ",
+      "editDescription": "Cập nhật thông tin loại liên hệ.",
+      "codePlaceholder": "VD: ZALO",
+      "namePlaceholder": "VD: Zalo",
+      "iconPrefixLabel": "Loại biểu tượng",
+      "iconPrefixes": {
+        "lucide": "Lucide Icons",
+        "thesvg": "thesvg Icons"
+      },
+      "iconPlaceholders": {
+        "lucide": "VD: message-circle",
+        "thesvg": "VD: vuedotjs"
+      },
+      "iconPreview": "Xem trước biểu tượng",
+      "cancel": "Huỷ",
+      "submit": "Tạo mới",
+      "save": "Lưu thay đổi",
+      "successTitle": "Đã thêm loại liên hệ",
+      "success": "Đã thêm loại liên hệ \"{name}\".",
+      "error": "Không thể thêm loại liên hệ.",
+      "updateSuccessTitle": "Đã cập nhật loại liên hệ",
+      "updateSuccess": "Đã cập nhật loại liên hệ \"{name}\".",
+      "updateError": "Không thể cập nhật loại liên hệ.",
+      "notFound": "Loại liên hệ không còn tồn tại.",
+      "detailError": "Không thể tải thông tin loại liên hệ.",
+      "duplicateCode": "Mã này đã được sử dụng.",
+      "validation": {
+        "codeRequired": "Vui lòng nhập mã.",
+        "codeMax": "Mã không được vượt quá {max} ký tự.",
+        "codeInvalid": "Mã chỉ được chứa chữ in hoa, số và dấu gạch dưới.",
+        "nameRequired": "Vui lòng nhập tên.",
+        "nameMax": "Tên không được vượt quá {max} ký tự.",
+        "iconMax": "Tên biểu tượng không được vượt quá {max} ký tự."
+      },
+      "restorePrompt": {
+        "title": "Khôi phục loại liên hệ đã xoá",
+        "description": "Mã loại liên hệ {code} đang được sử dụng bởi loại liên hệ đã xoá {name}.",
+        "asIs": "Loại liên hệ sẽ được khôi phục nguyên trạng, giữ nguyên tên, biểu tượng và trạng thái hiện có. Bạn có muốn khôi phục không?",
+        "cancel": "Không",
+        "confirm": "Khôi phục loại liên hệ",
+        "successTitle": "Đã khôi phục loại liên hệ",
+        "success": "Đã khôi phục loại liên hệ \"{name}\".",
+        "error": "Không thể khôi phục loại liên hệ.",
+        "notFound": "Loại liên hệ đã xoá không còn tồn tại."
+      }
+    },
+    "loading": "Đang tải danh sách loại liên hệ.",
+    "empty": "Chưa có loại liên hệ nào.",
+    "error": "Không thể tải danh sách loại liên hệ.",
+    "retry": "Thử lại",
+    "deleteDialog": {
+      "title": "Xoá loại liên hệ",
+      "description": "Bạn có chắc muốn xoá loại liên hệ này? Hành động này không thể hoàn tác.",
+      "cancel": "Huỷ",
+      "confirm": "Xoá",
+      "successTitle": "Đã xoá loại liên hệ",
+      "success": "Đã xoá loại liên hệ \"{name}\".",
+      "error": "Không thể xoá loại liên hệ.",
+      "notFound": "Loại liên hệ không còn tồn tại.",
+      "system": "Không thể xoá loại liên hệ hệ thống."
     }
   },
   "scheduleActivityTypes": {

@@ -6,11 +6,13 @@ from infrastructure.persistence.seeding.base import Seeder
 from infrastructure.persistence.seeding.seeders import (
     CatechistSeeder,
     CatechistTitleSeeder,
+    ContactTypeSeeder,
     ScheduleActivityTypeSeeder,
 )
 
 SEEDERS: Final[tuple[Seeder, ...]] = (
     CatechistTitleSeeder(),
+    ContactTypeSeeder(),
     ScheduleActivityTypeSeeder(),
     CatechistSeeder(),
 )

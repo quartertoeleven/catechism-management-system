@@ -1,0 +1,1 @@
+"""Contact type detail query."""

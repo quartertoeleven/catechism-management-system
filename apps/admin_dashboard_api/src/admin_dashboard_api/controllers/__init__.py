@@ -4,6 +4,9 @@ from admin_dashboard_api.controllers.auth_controller import router as auth_route
 from admin_dashboard_api.controllers.catechist_controller import (
     router as catechist_router,
 )
+from admin_dashboard_api.controllers.contact_type_controller import (
+    router as contact_type_router,
+)
 from admin_dashboard_api.controllers.general_schedule_controller import (
     router as general_schedule_router,
 )
@@ -20,6 +23,7 @@ from admin_dashboard_api.controllers.unit_controller import router as unit_route
 __all__ = (
     "auth_router",
     "catechist_router",
+    "contact_type_router",
     "general_schedule_router",
     "grade_router",
     "grade_schedule_router",

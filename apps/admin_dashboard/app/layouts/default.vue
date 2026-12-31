@@ -182,6 +182,12 @@ const links = computed<NavigationMenuItem[][]>(() => [[{
       open.value = false
     }
   }, {
+    label: t('navigation.items.contactTypes'),
+    to: '/admin/master-data/contact-types',
+    onSelect: () => {
+      open.value = false
+    }
+  }, {
     label: t('navigation.items.studyYears'),
     to: '/admin/master-data/study-years',
     onSelect: () => {

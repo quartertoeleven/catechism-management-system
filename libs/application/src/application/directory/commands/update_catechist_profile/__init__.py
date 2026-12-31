@@ -1,0 +1,1 @@
+"""Catechist profile update command."""

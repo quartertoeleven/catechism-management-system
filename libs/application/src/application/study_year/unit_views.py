@@ -22,6 +22,28 @@ class UnitCatechistView:
 
 
 @dataclass(frozen=True, slots=True)
+class UnitOptionView:
+    """Selectable active unit exposed to assignment use cases."""
+
+    id: uuid.UUID
+    code: str
+    name: str
+    grade_code: str
+    grade_name: str
+
+    @classmethod
+    def from_entity(cls, entity: Unit, grade: Grade) -> UnitOptionView:
+        """Build a view from a unit and its grade."""
+        return cls(
+            id=entity.id,
+            code=entity.code,
+            name=entity.name,
+            grade_code=grade.code,
+            grade_name=grade.name,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class UnitView:
     """Unit exposed to the API layer."""
 

@@ -1,0 +1,1 @@
+"""Catechist avatar update command."""

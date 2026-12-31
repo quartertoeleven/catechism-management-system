@@ -1,0 +1,1 @@
+"""Contact type listing query."""

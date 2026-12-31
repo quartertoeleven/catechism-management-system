@@ -1,5 +1,6 @@
 """Unit controller."""
 
+import uuid
 from typing import Annotated, Final
 
 from application.common.auth import Session
@@ -18,21 +19,35 @@ from application.study_year.commands.restore_unit.restore_unit_command import (
 from application.study_year.commands.restore_unit.restore_unit_request import (
     RestoreUnitRequest,
 )
+from application.study_year.commands.set_catechist_units.set_catechist_units_command import (
+    SetCatechistUnitsCommand,
+)
+from application.study_year.commands.set_catechist_units.set_catechist_units_request import (
+    SetCatechistUnitsRequest,
+)
 from application.study_year.commands.update_unit.update_unit_command import (
     UpdateUnitCommand,
 )
 from application.study_year.commands.update_unit.update_unit_request import (
     UpdateUnitRequest,
 )
+from application.study_year.queries.list_unit_options.list_unit_options_query import (
+    ListUnitOptionsQuery,
+)
 from application.study_year.queries.list_units.list_units_query import (
     ListUnitsQuery,
 )
 from application.study_year.unit_responses import (
     UnitListResponse,
+    UnitOptionListResponse,
     UnitResponse,
 )
 from cqrs import RequestMediator
 from dishka.integrations.fastapi import FromDishka, inject
+from domain.directory.errors import (
+    CatechistInactiveError,
+    CatechistNotFoundError,
+)
 from domain.master_data.errors import (
     StudyYearNotFoundError,
     StudyYearReadonlyError,
@@ -59,6 +74,8 @@ UNIT_CODE_EXISTS_DETAIL: Final[str] = "unit_code_exists"
 UNIT_CODE_EXISTS_AS_SOFT_DELETED_DETAIL: Final[str] = "unit_code_exists_as_soft_deleted"
 UNIT_CODE_TOO_LONG_DETAIL: Final[str] = "unit_code_too_long"
 UNIT_CATECHIST_NOT_FOUND_DETAIL: Final[str] = "unit_catechist_not_found"
+CATECHIST_NOT_FOUND_DETAIL: Final[str] = "catechist_not_found"
+CATECHIST_INACTIVE_DETAIL: Final[str] = "catechist_inactive"
 
 router = APIRouter(tags=["units"])
 
@@ -112,6 +129,101 @@ async def list_units(
         result.grade,
         result.items,
     )
+
+
+@router.get(
+    "/study-years/{study_year_code}/unit-options",
+    response_model=UnitOptionListResponse,
+    operation_id="list_unit_options",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ApiErrorResponse,
+            "description": "The study year does not exist.",
+        },
+    },
+)
+@inject
+async def list_unit_options(
+    study_year_code: str,
+    _session: Annotated[Session, Depends(require_session)],
+    mediator: FromDishka[RequestMediator],
+) -> UnitOptionListResponse:
+    """Return active unit options in a study year."""
+    try:
+        result = await mediator.send(
+            ListUnitOptionsQuery(study_year_code=study_year_code)
+        )
+    except StudyYearNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=STUDY_YEAR_NOT_FOUND_DETAIL,
+        ) from error
+
+    return UnitOptionListResponse.from_views(
+        result.study_year,
+        result.items,
+    )
+
+
+@router.put(
+    "/study-years/{study_year_code}/catechists/{catechist_id}/units",
+    status_code=status.HTTP_204_NO_CONTENT,
+    operation_id="set_catechist_units",
+    responses={
+        status.HTTP_404_NOT_FOUND: {
+            "model": ApiErrorResponse,
+            "description": (
+                "The study year, catechist or one of the units does not exist."
+            ),
+        },
+        status.HTTP_409_CONFLICT: {
+            "model": ApiErrorResponse,
+            "description": "The study year is read-only or catechist is inactive.",
+        },
+    },
+)
+@inject
+async def set_catechist_units(
+    study_year_code: str,
+    catechist_id: uuid.UUID,
+    payload: SetCatechistUnitsRequest,
+    _session: Annotated[Session, Depends(require_session)],
+    mediator: FromDishka[RequestMediator],
+) -> None:
+    """Replace a catechist's assignments in active study year units."""
+    try:
+        await mediator.send(
+            SetCatechistUnitsCommand(
+                study_year_code=study_year_code,
+                catechist_id=catechist_id,
+                unit_ids=payload.unit_ids,
+            )
+        )
+    except StudyYearNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=STUDY_YEAR_NOT_FOUND_DETAIL,
+        ) from error
+    except CatechistNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=CATECHIST_NOT_FOUND_DETAIL,
+        ) from error
+    except UnitNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=UNIT_NOT_FOUND_DETAIL,
+        ) from error
+    except StudyYearReadonlyError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=STUDY_YEAR_READONLY_DETAIL,
+        ) from error
+    except CatechistInactiveError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=CATECHIST_INACTIVE_DETAIL,
+        ) from error
 
 
 @router.post(

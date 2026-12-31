@@ -1,6 +1,13 @@
 """Master data domain: shared reference entities."""
 
+from domain.master_data.catechist_title import CatechistTitle
+from domain.master_data.contact_type import ContactType
 from domain.master_data.errors import (
+    CatechistTitleNotFoundError,
+    ContactTypeCodeAlreadyExistsError,
+    ContactTypeCodeExistsAsSoftDeletedError,
+    ContactTypeNotFoundError,
+    ContactTypeSystemError,
     ScheduleActivityTypeCodeAlreadyExistsError,
     ScheduleActivityTypeCodeExistsAsSoftDeletedError,
     ScheduleActivityTypeNotFoundError,
@@ -13,6 +20,8 @@ from domain.master_data.errors import (
     StudyYearReadonlyError,
 )
 from domain.master_data.repositories import (
+    CatechistTitleRepository,
+    ContactTypeRepository,
     ScheduleActivityTypeRepository,
     StudyYearRepository,
 )
@@ -20,6 +29,15 @@ from domain.master_data.schedule_activity_type import ScheduleActivityType
 from domain.master_data.study_year import StudyYear
 
 __all__ = [
+    "CatechistTitle",
+    "CatechistTitleNotFoundError",
+    "CatechistTitleRepository",
+    "ContactType",
+    "ContactTypeCodeAlreadyExistsError",
+    "ContactTypeCodeExistsAsSoftDeletedError",
+    "ContactTypeNotFoundError",
+    "ContactTypeRepository",
+    "ContactTypeSystemError",
     "ScheduleActivityType",
     "ScheduleActivityTypeCodeAlreadyExistsError",
     "ScheduleActivityTypeCodeExistsAsSoftDeletedError",

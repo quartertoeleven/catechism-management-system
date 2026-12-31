@@ -25,6 +25,8 @@ interface CatechistOption {
 
 const SEARCH_DEBOUNCE_MS = 250
 const MIN_SEARCH_LENGTH = 2
+const SEARCH_PAGE_SIZE = 20
+const MAX_PAGE_SIZE = 100
 const LOAD_ERROR_TOAST_ID = 'catechist-multi-picker-load-error'
 
 const model = defineModel<string[]>({ default: () => [] })
@@ -89,6 +91,27 @@ function clearSearchTimer(): boolean {
   return true
 }
 
+async function fetchByIds(ids: string[]): Promise<CatechistResponse[]> {
+  const items: CatechistResponse[] = []
+  let page = 1
+
+  while (true) {
+    const result = await listCatechists({
+      query: {
+        ids,
+        include_inactive: true,
+        page,
+        page_size: MAX_PAGE_SIZE
+      }
+    })
+    items.push(...result.items)
+    if (items.length >= result.total || result.items.length === 0) {
+      return items
+    }
+    page += 1
+  }
+}
+
 async function hydrateMissing(ids: string[]): Promise<void> {
   const missing = ids.filter((id) => {
     const detail = selectedDetails.value.find(item => item.id === id)
@@ -100,16 +123,11 @@ async function hydrateMissing(ids: string[]): Promise<void> {
 
   const requestId = ++hydrateRequestId
   try {
-    const result = await listCatechists({
-      query: {
-        ids: missing,
-        include_inactive: true
-      }
-    })
+    const hydrated = await fetchByIds(missing)
     if (requestId !== hydrateRequestId) {
       return
     }
-    const byId = new Map(result.items.map(catechist => [catechist.id, catechist]))
+    const byId = new Map(hydrated.map(catechist => [catechist.id, catechist]))
     const selectedIds = new Set(model.value)
     selectedDetails.value = selectedDetails.value
       .filter(item => selectedIds.has(item.id))
@@ -200,7 +218,10 @@ async function runSearch(term: string): Promise<void> {
 
   try {
     const result = await listCatechists({
-      query: { query: normalized }
+      query: {
+        query: normalized,
+        page_size: SEARCH_PAGE_SIZE
+      }
     })
     if (requestId !== searchRequestId) {
       return

@@ -13,6 +13,7 @@ from application.study_year.grade_responses import GradeResponse
 from application.study_year.grade_views import GradeView
 from application.study_year.unit_views import (
     UnitCatechistView,
+    UnitOptionView,
     UnitView,
 )
 
@@ -98,4 +99,44 @@ class UnitListResponse(BaseModel):
             study_year=StudyYearResponse.from_view(study_year),
             grade=GradeResponse.from_view(grade),
             items=[UnitResponse.from_view(view) for view in views],
+        )
+
+
+class UnitOptionResponse(BaseModel):
+    """Selectable active unit returned by the API."""
+
+    id: uuid.UUID
+    code: str
+    name: str
+    grade_code: str
+    grade_name: str
+
+    @classmethod
+    def from_view(cls, view: UnitOptionView) -> Self:
+        """Build a response from a use-case view."""
+        return cls(
+            id=view.id,
+            code=view.code,
+            name=view.name,
+            grade_code=view.grade_code,
+            grade_name=view.grade_name,
+        )
+
+
+class UnitOptionListResponse(BaseModel):
+    """Active unit options for a study year."""
+
+    study_year: StudyYearResponse
+    items: list[UnitOptionResponse]
+
+    @classmethod
+    def from_views(
+        cls,
+        study_year: StudyYearView,
+        views: Iterable[UnitOptionView],
+    ) -> Self:
+        """Build a list response from use-case views."""
+        return cls(
+            study_year=StudyYearResponse.from_view(study_year),
+            items=[UnitOptionResponse.from_view(view) for view in views],
         )

@@ -6,6 +6,8 @@ from application.common.unit_of_work import UnitOfWork
 from dishka import Provider, Scope, provide
 from domain.directory.repositories import CatechistRepository
 from domain.master_data.repositories import (
+    CatechistTitleRepository,
+    ContactTypeRepository,
     ScheduleActivityTypeRepository,
     StudyYearRepository,
 )
@@ -25,6 +27,12 @@ from infrastructure.persistence.directory.repository import (
     SqlAlchemyCatechistRepository,
 )
 from infrastructure.persistence.engine import build_engine, build_session_factory
+from infrastructure.persistence.master_data.catechist_title_repository import (
+    SqlAlchemyCatechistTitleRepository,
+)
+from infrastructure.persistence.master_data.contact_type_repository import (
+    SqlAlchemyContactTypeRepository,
+)
 from infrastructure.persistence.master_data.repository import (
     SqlAlchemyScheduleActivityTypeRepository,
 )
@@ -95,6 +103,22 @@ class PersistenceProvider(Provider):
     ) -> CatechistRepository:
         """Provide the catechist repository backed by the request session."""
         return SqlAlchemyCatechistRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def catechist_title_repository(
+        self,
+        session: AsyncSession,
+    ) -> CatechistTitleRepository:
+        """Provide the catechist title repository for the session."""
+        return SqlAlchemyCatechistTitleRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def contact_type_repository(
+        self,
+        session: AsyncSession,
+    ) -> ContactTypeRepository:
+        """Provide the contact type repository for the session."""
+        return SqlAlchemyContactTypeRepository(session)
 
     @provide(scope=Scope.REQUEST)
     def schedule_activity_type_repository(

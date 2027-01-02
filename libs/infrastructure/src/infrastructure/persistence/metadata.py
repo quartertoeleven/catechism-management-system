@@ -3,10 +3,18 @@
 from sqlalchemy import MetaData
 
 from infrastructure.persistence.base import Base
-from infrastructure.persistence.directory import catechist, contact
+from infrastructure.persistence.directory import (
+    catechist,
+    contact,
+    parent_guardian,
+    student,
+    student_code_counter,
+    student_parent_guardian,
+)
 from infrastructure.persistence.master_data import (
     catechist_title,
     contact_type,
+    parent_guardian_relation,
     schedule_activity_type,
     study_year,
 )
@@ -21,8 +29,13 @@ from infrastructure.persistence.study_year import (
 _MODEL_MODULES = (
     catechist,
     contact,
+    parent_guardian,
+    student,
+    student_code_counter,
+    student_parent_guardian,
     catechist_title,
     contact_type,
+    parent_guardian_relation,
     schedule_activity_type,
     study_year,
     general_schedule,

@@ -8,9 +8,13 @@ from collections.abc import Collection
 from domain.directory.catechist import Catechist as CatechistEntity
 from domain.directory.contact import Contact as ContactEntity
 from domain.directory.enums import Gender
-from domain.directory.errors import CatechistNotFoundError
+from domain.directory.errors import (
+    CatechistCodeAlreadyExistsError,
+    CatechistNotFoundError,
+)
 from domain.master_data.contact_type import ContactType as ContactTypeEntity
 from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -56,6 +60,20 @@ class SqlAlchemyCatechistRepository:
         if row.is_deleted:
             return None
         return _to_entity(row, include_contacts=True, has_avatar=has_avatar)
+
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> CatechistEntity | None:
+        """Return the catechist with the given code, including deleted rows."""
+        row = await self._session.scalar(
+            select(Catechist)
+            .options(selectinload(Catechist.title))
+            .where(Catechist.code == code)
+        )
+        if row is None:
+            return None
+        return _to_entity(row)
 
     async def get_many_by_ids(
         self,
@@ -152,6 +170,42 @@ class SqlAlchemyCatechistRepository:
         statement = select(func.count()).select_from(Catechist).where(*conditions)
         return await self._session.scalar(statement) or 0
 
+    async def add(self, entity: CatechistEntity) -> None:
+        """Add a newly created catechist to the collection."""
+        row = Catechist(
+            id=entity.id,
+            code=entity.code,
+            title_id=entity.title_id,
+            saint_name=entity.saint_name,
+            first_name=entity.first_name,
+            middle_name=entity.middle_name,
+            last_name=entity.last_name,
+            gender=entity.gender,
+            date_of_birth=entity.date_of_birth,
+            patron_saint_day=entity.patron_saint_day,
+            patron_saint_month=entity.patron_saint_month,
+            address1=entity.address1,
+            address2=entity.address2,
+            baptism_date=entity.baptism_date,
+            confirmation_date=entity.confirmation_date,
+            catechism_graduation_date=entity.catechism_graduation_date,
+            catechist_promise_date=entity.catechist_promise_date,
+            avatar_data=entity.avatar_data,
+            is_active=entity.is_active,
+            is_deleted=entity.is_deleted,
+            created_at=entity.created_at,
+            updated_at=entity.updated_at,
+            created_by=entity.created_by,
+            updated_by=entity.updated_by,
+        )
+
+        try:
+            async with self._session.begin_nested():
+                self._session.add(row)
+                await self._session.flush()
+        except IntegrityError as error:
+            raise CatechistCodeAlreadyExistsError(entity.code) from error
+
     async def update(self, entity: CatechistEntity) -> None:
         """Persist scalar changes made to an existing catechist."""
         row = await self._load(entity.id)
@@ -195,6 +249,7 @@ class SqlAlchemyCatechistRepository:
                         contact_type_id=contact.contact_type_id,
                         value=contact.value,
                         is_primary=contact.is_primary,
+                        note=contact.note,
                         is_active=contact.is_active,
                         is_deleted=contact.is_deleted,
                         created_at=contact.created_at,
@@ -207,6 +262,7 @@ class SqlAlchemyCatechistRepository:
             contact_row.contact_type_id = contact.contact_type_id
             contact_row.value = contact.value
             contact_row.is_primary = contact.is_primary
+            contact_row.note = contact.note
             contact_row.updated_at = contact.updated_at
             contact_row.updated_by = contact.updated_by
 
@@ -361,9 +417,12 @@ def _to_contact_entity(row: Contact) -> ContactEntity:
     return ContactEntity(
         id=row.id,
         catechist_id=row.catechist_id,
+        student_id=row.student_id,
+        parent_guardian_id=row.parent_guardian_id,
         contact_type_id=row.contact_type_id,
         value=row.value,
         is_primary=row.is_primary,
+        note=row.note,
         contact_type=contact_type,
         is_active=row.is_active,
         is_deleted=row.is_deleted,

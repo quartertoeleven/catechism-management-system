@@ -178,6 +178,31 @@
   "dictionary": {
     "catechists": {
       "title": "Giáo lý viên",
+      "add": "Thêm giáo lý viên",
+      "createDialog": {
+        "title": "Thêm giáo lý viên",
+        "description": "Nhập thông tin cá nhân để tạo giáo lý viên mới.",
+        "code": "Mã giáo lý viên",
+        "codePlaceholder": "VD: 001",
+        "cancel": "Huỷ",
+        "submit": "Tạo mới",
+        "successTitle": "Đã thêm giáo lý viên",
+        "success": "Đã thêm giáo lý viên \"{code}\".",
+        "error": "Không thể thêm giáo lý viên.",
+        "invalid": "Thông tin giáo lý viên không hợp lệ.",
+        "duplicateCode": "Mã giáo lý viên đã tồn tại.",
+        "validation": {
+          "codeRequired": "Vui lòng nhập mã giáo lý viên.",
+          "codeMax": "Mã giáo lý viên không được vượt quá {max} ký tự.",
+          "codeInvalid": "Mã giáo lý viên chỉ gồm chữ in hoa và số."
+        }
+      },
+      "createSuccessDialog": {
+        "title": "Đã tạo giáo lý viên",
+        "description": "Giáo lý viên \"{code}\" đã được tạo. Bạn có muốn mở hồ sơ giáo lý viên này không?",
+        "stay": "Ở lại danh sách",
+        "viewProfile": "Xem hồ sơ"
+      },
       "empty": "Chưa có giáo lý viên nào.",
       "loading": "Đang tải danh sách giáo lý viên",
       "error": "Không thể tải danh sách giáo lý viên.",
@@ -386,7 +411,281 @@
     },
     "students": {
       "title": "Học viên",
-      "empty": "Chưa có học viên nào."
+      "add": "Thêm học viên",
+      "empty": "Chưa có học viên nào.",
+      "loading": "Đang tải danh sách học viên",
+      "error": "Không thể tải danh sách học viên.",
+      "retry": "Thử lại",
+      "pageSize": "Số dòng mỗi trang",
+      "searchLabel": "Tìm theo mã hoặc họ tên",
+      "searchPlaceholder": "Tìm theo mã hoặc họ tên...",
+      "columns": {
+        "code": "Mã",
+        "fullName": "Tên thánh & họ tên",
+        "gender": "Giới tính",
+        "dateOfBirth": "Ngày sinh",
+        "isActive": "Trạng thái"
+      },
+      "status": {
+        "active": "Đang hoạt động",
+        "inactive": "Tạm ngưng"
+      },
+      "createDialog": {
+        "title": "Thêm học viên",
+        "description": "Nhập thông tin cá nhân để tạo học viên mới.",
+        "studyYear": "Năm học đăng kí",
+        "currentStudyYear": "Năm học hiện tại",
+        "codeHint": "Mã học viên sẽ được hệ thống tạo tự động theo năm học đã chọn.",
+        "fullName": "Họ và tên",
+        "fullNamePlaceholder": "VD: Nguyễn Văn Minh",
+        "validation": {
+          "fullNameRequired": "Vui lòng nhập họ và tên.",
+          "fullNameMinWords": "Họ và tên phải có ít nhất 2 từ.",
+          "fullNameMax": "Họ và tên không được vượt quá {max} ký tự.",
+          "fullNamePartMax": "Họ, tên đệm và tên không được vượt quá {max} ký tự."
+        },
+        "readonlyTitle": "Không thể thêm học viên",
+        "readonly": "Năm học đã bị khoá, không thể tạo mã học viên mới.",
+        "studyYearNotFound": "Không tìm thấy năm học đã chọn hoặc năm học hiện tại.",
+        "cancel": "Huỷ",
+        "submit": "Tạo mới",
+        "successTitle": "Đã thêm học viên",
+        "success": "Đã thêm học viên \"{code}\".",
+        "error": "Không thể thêm học viên.",
+        "invalid": "Thông tin học viên không hợp lệ."
+      },
+      "createSuccessDialog": {
+        "title": "Đã tạo học viên",
+        "description": "Học viên \"{code}\" đã được tạo. Bạn có muốn mở hồ sơ học viên này không?",
+        "stay": "Ở lại danh sách",
+        "viewProfile": "Xem hồ sơ"
+      },
+      "detail": {
+        "title": "Học viên {code}",
+        "profileTitleSuffix": "Hồ sơ học viên",
+        "back": "Quay lại danh sách",
+        "tabs": {
+          "general": "Thông tin chung",
+          "parents": "Phụ huynh / Người giám hộ"
+        }
+      },
+      "profile": {
+        "edit": "Chỉnh sửa",
+        "cancel": "Huỷ",
+        "save": "Lưu thay đổi",
+        "notUpdated": "Chưa cập nhật",
+        "emptyValue": "—",
+        "openDatePicker": "Chọn từ lịch",
+        "loading": "Đang tải hồ sơ học viên.",
+        "loadError": "Không thể tải hồ sơ học viên.",
+        "retry": "Thử lại",
+        "saveError": "Không thể cập nhật hồ sơ học viên.",
+        "saveInvalid": "Thông tin hồ sơ học viên không hợp lệ.",
+        "notFound": "Học viên không còn tồn tại.",
+        "genders": {
+          "MALE": "Nam",
+          "FEMALE": "Nữ"
+        },
+        "personal": {
+          "title": "Thông tin cá nhân",
+          "successTitle": "Đã cập nhật thông tin cá nhân",
+          "success": "Thông tin cá nhân của học viên đã được cập nhật.",
+          "fields": {
+            "code": "Mã học viên",
+            "saintName": "Tên thánh",
+            "lastName": "Họ",
+            "middleName": "Tên đệm",
+            "firstName": "Tên",
+            "gender": "Giới tính",
+            "dateOfBirth": "Ngày sinh",
+            "patronSaintDay": "Ngày bổn mạng"
+          },
+          "placeholders": {
+            "saintName": "VD: Giuse",
+            "lastName": "VD: Nguyễn",
+            "middleName": "VD: Văn",
+            "firstName": "VD: Minh",
+            "patronSaintDay": "VD: 19/03"
+          },
+          "validation": {
+            "saintNameMax": "Tên thánh không được vượt quá {max} ký tự.",
+            "lastNameRequired": "Vui lòng nhập họ.",
+            "lastNameMax": "Họ không được vượt quá {max} ký tự.",
+            "middleNameMax": "Tên đệm không được vượt quá {max} ký tự.",
+            "firstNameRequired": "Vui lòng nhập tên.",
+            "firstNameMax": "Tên không được vượt quá {max} ký tự.",
+            "genderRequired": "Vui lòng chọn giới tính.",
+            "patronSaintDayInvalid": "Ngày bổn mạng không hợp lệ (định dạng dd/mm)."
+          }
+        },
+        "parish": {
+          "title": "Thông tin giáo xứ",
+          "successTitle": "Đã cập nhật thông tin giáo xứ",
+          "success": "Thông tin giáo xứ của học viên đã được cập nhật.",
+          "fields": {
+            "parish": "Giáo xứ",
+            "parishZone": "Giáo khu",
+            "parishSubZone": "Giáo xóm"
+          },
+          "placeholders": {
+            "parish": "VD: Tam Hà",
+            "parishZone": "VD: Mẹ Lên Trời",
+            "parishSubZone": "VD: 1"
+          },
+          "validation": {
+            "parishMax": "Giáo xứ không được vượt quá {max} ký tự.",
+            "parishZoneMax": "Giáo khu không được vượt quá {max} ký tự.",
+            "parishSubZoneMax": "Giáo xóm không được vượt quá {max} ký tự."
+          }
+        },
+        "contact": {
+          "title": "Địa chỉ & Thông tin liên hệ",
+          "successTitle": "Đã cập nhật thông tin liên hệ",
+          "success": "Thông tin liên hệ của học viên đã được cập nhật.",
+          "fields": {
+            "address1": "Địa chỉ 1",
+            "address2": "Địa chỉ 2",
+            "contacts": "Liên hệ",
+            "personalContacts": "Thông tin liên hệ bản thân",
+            "guardianContacts": "Thông tin liên hệ của phụ huynh / người giám hộ"
+          },
+          "columns": {
+            "type": "Loại liên hệ",
+            "value": "Thông tin liên hệ",
+            "note": "Ghi chú",
+            "primary": "Chính"
+          },
+          "addressPlaceholders": {
+            "address1": "Số nhà, tên đường, khu phố",
+            "address2": "Phường, xã, quận, huyện, tỉnh, thành phố"
+          },
+          "addContact": "Thêm liên hệ",
+          "removeContact": "Xoá liên hệ",
+          "notePlaceholder": "Ghi chú thêm",
+          "primary": "Chính",
+          "noContacts": "Chưa có thông tin liên hệ.",
+          "noGuardianContacts": "Chưa có thông tin liên hệ của phụ huynh / người giám hộ.",
+          "types": {
+            "PHONE": "Điện thoại",
+            "EMAIL": "Email",
+            "OTHER": "Khác"
+          },
+          "placeholders": {
+            "PHONE": "VD: 0901 234 567",
+            "EMAIL": "VD: ten{'@'}example.com",
+            "OTHER": "Thông tin liên hệ"
+          },
+          "validation": {
+            "contactValueRequired": "Vui lòng nhập thông tin liên hệ.",
+            "emailInvalid": "Email không hợp lệ.",
+            "contactTypeRequired": "Vui lòng chọn loại liên hệ.",
+            "addressMax": "Địa chỉ không được vượt quá {max} ký tự."
+          },
+          "unknownType": "Không xác định"
+        }
+      }
+    },
+    "parentGuardians": {
+      "section": {
+        "title": "Phụ huynh / Người giám hộ",
+        "add": "Thêm phụ huynh / Người giám hộ",
+        "empty": "Chưa có phụ huynh hoặc người giám hộ nào được liên kết."
+      },
+      "actions": {
+        "changeRelation": "Đổi quan hệ",
+        "edit": "Chỉnh sửa",
+        "remove": "Gỡ liên kết"
+      },
+      "form": {
+        "fields": {
+          "fullName": "Họ và tên",
+          "saintName": "Tên thánh",
+          "job": "Nghề nghiệp",
+          "note": "Ghi chú"
+        },
+        "placeholders": {
+          "fullName": "VD: Nguyễn Văn Minh",
+          "saintName": "VD: Giuse",
+          "job": "VD: Công nhân",
+          "note": "Ghi chú về phụ huynh hoặc người giám hộ"
+        },
+        "validation": {
+          "fullNameRequired": "Vui lòng nhập họ và tên.",
+          "fullNameMax": "Họ và tên không được vượt quá {max} ký tự.",
+          "saintNameMax": "Tên thánh không được vượt quá {max} ký tự.",
+          "jobMax": "Nghề nghiệp không được vượt quá {max} ký tự."
+        }
+      },
+      "picker": {
+        "placeholder": "Chọn phụ huynh / người giám hộ",
+        "searchPlaceholder": "Tìm theo họ tên...",
+        "searching": "Đang tìm kiếm",
+        "loadError": "Không thể tải danh sách phụ huynh / người giám hộ.",
+        "noResults": "Không tìm thấy phụ huynh / người giám hộ."
+      },
+      "addDialog": {
+        "title": "Thêm phụ huynh / Người giám hộ",
+        "description": "Chọn một phụ huynh / người giám hộ đã có hoặc tạo mới rồi liên kết với học viên.",
+        "modes": {
+          "existing": "Đã có",
+          "new": "Tạo mới"
+        },
+        "relation": "Quan hệ với học viên",
+        "relationPlaceholder": "Chọn quan hệ",
+        "existingGuardian": "Phụ huynh / Người giám hộ",
+        "linkedStudents": "Học viên khác đang liên kết",
+        "linkedStudentsEmpty": "Chưa có học viên nào khác được liên kết.",
+        "linkedStudentsLoadError": "Không thể tải danh sách học viên liên kết.",
+        "retry": "Thử lại",
+        "validation": {
+          "relationRequired": "Vui lòng chọn quan hệ."
+        },
+        "cancel": "Huỷ",
+        "submit": "Thêm liên kết",
+        "successTitle": "Đã thêm phụ huynh / Người giám hộ",
+        "successExisting": "Đã liên kết phụ huynh / người giám hộ với học viên.",
+        "successNew": "Đã tạo và liên kết phụ huynh / người giám hộ mới.",
+        "duplicate": "Phụ huynh / Người giám hộ này đã được liên kết với học viên.",
+        "notFound": "Học viên, phụ huynh / người giám hộ hoặc quan hệ không còn tồn tại.",
+        "invalid": "Thông tin phụ huynh / người giám hộ hoặc liên hệ không hợp lệ.",
+        "error": "Không thể thêm phụ huynh / người giám hộ."
+      },
+      "editDialog": {
+        "title": "Chỉnh sửa phụ huynh / Người giám hộ",
+        "description": "Cập nhật thông tin chung của \"{name}\".",
+        "sharedWarningTitle": "Thông tin dùng chung",
+        "sharedWarningDescription": "Thay đổi này sẽ áp dụng cho tất cả học viên đang được liên kết với phụ huynh / người giám hộ này.",
+        "cancel": "Huỷ",
+        "save": "Lưu thay đổi",
+        "successTitle": "Đã cập nhật phụ huynh / Người giám hộ",
+        "success": "Đã cập nhật thông tin của \"{name}\".",
+        "notFound": "Phụ huynh / Người giám hộ không còn tồn tại.",
+        "invalid": "Thông tin phụ huynh / người giám hộ hoặc liên hệ không hợp lệ.",
+        "error": "Không thể cập nhật phụ huynh / người giám hộ."
+      },
+      "changeRelationDialog": {
+        "title": "Đổi quan hệ",
+        "description": "Chọn quan hệ mới cho \"{name}\".",
+        "relation": "Quan hệ với học viên",
+        "relationPlaceholder": "Chọn quan hệ",
+        "cancel": "Huỷ",
+        "save": "Lưu thay đổi",
+        "successTitle": "Đã đổi quan hệ",
+        "success": "Đã đổi quan hệ cho \"{name}\".",
+        "notFound": "Học viên, liên kết hoặc quan hệ không còn tồn tại.",
+        "error": "Không thể đổi quan hệ."
+      },
+      "removeDialog": {
+        "title": "Gỡ liên kết phụ huynh / Người giám hộ",
+        "description": "Bạn có chắc muốn gỡ liên kết của \"{name}\" khỏi học viên này?",
+        "sharedNote": "Hồ sơ phụ huynh / người giám hộ vẫn được giữ lại và không ảnh hưởng đến các học viên khác.",
+        "cancel": "Huỷ",
+        "confirm": "Gỡ liên kết",
+        "successTitle": "Đã gỡ liên kết phụ huynh / Người giám hộ",
+        "success": "Đã gỡ liên kết của \"{name}\" khỏi học viên.",
+        "notFound": "Học viên hoặc liên kết không còn tồn tại.",
+        "error": "Không thể gỡ liên kết phụ huynh / người giám hộ."
+      }
     }
   },
   "gradeSchedules": {

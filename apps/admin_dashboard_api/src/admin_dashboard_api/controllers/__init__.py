@@ -18,6 +18,12 @@ from admin_dashboard_api.controllers.health_controller import router as health_r
 from admin_dashboard_api.controllers.master_data_controller import (
     router as master_data_router,
 )
+from admin_dashboard_api.controllers.parent_guardian_controller import (
+    router as parent_guardian_router,
+)
+from admin_dashboard_api.controllers.student_controller import (
+    router as student_router,
+)
 from admin_dashboard_api.controllers.unit_controller import router as unit_router
 
 __all__ = (
@@ -29,5 +35,7 @@ __all__ = (
     "grade_schedule_router",
     "health_router",
     "master_data_router",
+    "parent_guardian_router",
+    "student_router",
     "unit_router",
 )

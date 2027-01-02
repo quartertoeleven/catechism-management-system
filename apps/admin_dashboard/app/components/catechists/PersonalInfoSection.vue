@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
-import type { DateValue } from '@internationalized/date'
-import {
-  CATECHIST_GENDER_CODES,
-  CATECHIST_TITLE_CODES,
-  type CatechistGender,
-  type CatechistPersonalInfo,
-  type CatechistTitleCode
+import type {
+  CatechistPersonalFormState,
+  CatechistPersonalInfo
 } from '~/types/catechist-profile'
 import {
   catechistDateKey,
   catechistDayMonthKey,
   formatCatechistDate,
   formatCatechistDayMonth,
-  isValidCatechistDayMonth,
   parseCatechistDate
 } from '~/utils/catechist'
+import { createCatechistPersonalSchema } from '~/utils/catechist-personal-form'
 
 const props = defineProps<{
   code: string
@@ -31,22 +26,10 @@ const { t } = useI18n()
 
 const formId = 'catechist-personal-info-form'
 
-interface PersonalFormState {
-  titleCode: CatechistTitleCode
-  saintName: string
-  lastName: string
-  middleName: string
-  firstName: string
-  gender: CatechistGender
-  dateOfBirth: DateValue | undefined
-  patronSaintDay: string
-}
-
 const editing = ref(false)
 const submitting = ref(false)
-const dateOfBirthPickerOpen = ref(false)
 
-function createFormState(personal: CatechistPersonalInfo): PersonalFormState {
+function createFormState(personal: CatechistPersonalInfo): CatechistPersonalFormState {
   return {
     titleCode: personal.titleCode,
     saintName: personal.saintName,
@@ -61,45 +44,9 @@ function createFormState(personal: CatechistPersonalInfo): PersonalFormState {
 
 const draft = shallowReactive(createFormState(props.personal))
 
-const titleItems = computed(() => CATECHIST_TITLE_CODES.map(value => ({
-  label: t(`dictionary.catechists.profile.titles.${value}`),
-  value
-})))
+const schema = computed(() => createCatechistPersonalSchema(t))
 
-const genderItems = computed(() => CATECHIST_GENDER_CODES.map(value => ({
-  label: t(`dictionary.catechists.profile.genders.${value}`),
-  value
-})))
-
-const schema = computed(() => z.object({
-  titleCode: z.enum(CATECHIST_TITLE_CODES, {
-    message: t('dictionary.catechists.profile.personal.validation.titleRequired')
-  }),
-  saintName: z.string().trim(),
-  lastName: z.string()
-    .trim()
-    .min(1, t('dictionary.catechists.profile.personal.validation.lastNameRequired')),
-  middleName: z.string().trim(),
-  firstName: z.string()
-    .trim()
-    .min(1, t('dictionary.catechists.profile.personal.validation.firstNameRequired')),
-  gender: z.enum(CATECHIST_GENDER_CODES, {
-    message: t('dictionary.catechists.profile.personal.validation.genderRequired')
-  }),
-  dateOfBirth: z.custom<DateValue | undefined>(() => true),
-  patronSaintDay: z.string()
-    .trim()
-    .refine(
-      value => value === '' || isValidCatechistDayMonth(value),
-      {
-        message: t(
-          'dictionary.catechists.profile.personal.validation.patronSaintDayInvalid'
-        )
-      }
-    )
-}))
-
-type Schema = z.output<typeof schema.value>
+type Schema = ReturnType<typeof createCatechistPersonalSchema>['_output']
 
 const readOnlyRows = computed(() => {
   const personal = props.personal
@@ -158,42 +105,30 @@ const readOnlyRows = computed(() => {
 
 function startEditing(): void {
   Object.assign(draft, createFormState(props.personal))
-  dateOfBirthPickerOpen.value = false
   editing.value = true
 }
 
 function cancelEditing(): void {
-  dateOfBirthPickerOpen.value = false
   editing.value = false
 }
 
-function onPatronSaintDayInput(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const digits = input.value.replace(/\D/g, '').slice(0, 4)
-  const day = digits.slice(0, 2)
-  const month = digits.slice(2, 4)
-  draft.patronSaintDay = month ? `${day}/${month}` : day
-  input.value = draft.patronSaintDay
-}
-
-function onSubmit(_event: FormSubmitEvent<Schema>): void {
+function onSubmit(event: FormSubmitEvent<Schema>): void {
   if (submitting.value) {
     return
   }
 
-  dateOfBirthPickerOpen.value = false
   submitting.value = true
   emit(
     'save',
     {
-      titleCode: draft.titleCode,
-      saintName: draft.saintName.trim(),
-      lastName: draft.lastName.trim(),
-      middleName: draft.middleName.trim(),
-      firstName: draft.firstName.trim(),
-      gender: draft.gender,
-      dateOfBirth: catechistDateKey(draft.dateOfBirth),
-      patronSaintDay: catechistDayMonthKey(draft.patronSaintDay)
+      titleCode: event.data.titleCode,
+      saintName: event.data.saintName.trim(),
+      lastName: event.data.lastName.trim(),
+      middleName: event.data.middleName.trim(),
+      firstName: event.data.firstName.trim(),
+      gender: event.data.gender,
+      dateOfBirth: catechistDateKey(event.data.dateOfBirth),
+      patronSaintDay: catechistDayMonthKey(event.data.patronSaintDay)
     },
     (success) => {
       submitting.value = false
@@ -275,125 +210,7 @@ function onSubmit(_event: FormSubmitEvent<Schema>): void {
           </UFormField>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.title')"
-            name="titleCode"
-            required
-          >
-            <USelect
-              v-model="draft.titleCode"
-              :items="titleItems"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.saintName')"
-            name="saintName"
-          >
-            <UInput
-              v-model="draft.saintName"
-              :placeholder="t('dictionary.catechists.profile.personal.placeholders.saintName')"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-3">
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.lastName')"
-            name="lastName"
-            required
-          >
-            <UInput
-              v-model="draft.lastName"
-              :placeholder="t('dictionary.catechists.profile.personal.placeholders.lastName')"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.middleName')"
-            name="middleName"
-          >
-            <UInput
-              v-model="draft.middleName"
-              :placeholder="t('dictionary.catechists.profile.personal.placeholders.middleName')"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.firstName')"
-            name="firstName"
-            required
-          >
-            <UInput
-              v-model="draft.firstName"
-              :placeholder="t('dictionary.catechists.profile.personal.placeholders.firstName')"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-
-        <div class="grid gap-4 sm:grid-cols-3">
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.gender')"
-            name="gender"
-            required
-          >
-            <USelect
-              v-model="draft.gender"
-              :items="genderItems"
-              class="w-full"
-            />
-          </UFormField>
-
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.dateOfBirth')"
-            name="dateOfBirth"
-          >
-            <UInputDate
-              v-model="draft.dateOfBirth"
-              class="w-full"
-            >
-              <template #trailing>
-                <UPopover v-model:open="dateOfBirthPickerOpen">
-                  <UButton
-                    icon="i-lucide-calendar"
-                    color="neutral"
-                    variant="ghost"
-                    size="xs"
-                    type="button"
-                    :aria-label="t('dictionary.catechists.profile.openDatePicker')"
-                  />
-                  <template #content>
-                    <UCalendar
-                      v-model="draft.dateOfBirth"
-                      class="p-2"
-                      @update:model-value="dateOfBirthPickerOpen = false"
-                    />
-                  </template>
-                </UPopover>
-              </template>
-            </UInputDate>
-          </UFormField>
-
-          <UFormField
-            :label="t('dictionary.catechists.profile.personal.fields.patronSaintDay')"
-            name="patronSaintDay"
-          >
-            <UInput
-              :value="draft.patronSaintDay"
-              :placeholder="t('dictionary.catechists.profile.personal.placeholders.patronSaintDay')"
-              maxlength="5"
-              inputmode="numeric"
-              class="w-full"
-              @input="onPatronSaintDayInput"
-            />
-          </UFormField>
-        </div>
+        <CatechistsCatechistPersonalFields v-model:state="draft" />
       </UForm>
 
       <dl

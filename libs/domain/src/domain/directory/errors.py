@@ -29,6 +29,37 @@ INVALID_AVATAR_IMAGE_MESSAGE: Final[str] = "Avatar image must be a valid JPEG."
 AVATAR_TOO_LARGE_MESSAGE: Final[str] = (
     "Avatar image must not exceed {max_bytes!s} bytes."
 )
+INVALID_CONTACT_OWNER_MESSAGE: Final[str] = (
+    "A contact must belong to exactly one catechist, student, or parent guardian."
+)
+STUDENT_NOT_FOUND_MESSAGE: Final[str] = "Student {student_id!s} does not exist."
+STUDENT_CONTACT_NOT_FOUND_MESSAGE: Final[str] = (
+    "Contact {contact_id!s} does not belong to this student."
+)
+PARENT_GUARDIAN_NOT_FOUND_MESSAGE: Final[str] = (
+    "Parent guardian {parent_guardian_id!s} does not exist."
+)
+PARENT_GUARDIAN_CONTACT_NOT_FOUND_MESSAGE: Final[str] = (
+    "Contact {contact_id!s} does not belong to this parent guardian."
+)
+STUDENT_PARENT_GUARDIAN_LINK_NOT_FOUND_MESSAGE: Final[str] = (
+    "Parent guardian link {link_id!s} does not belong to this student."
+)
+DUPLICATE_CONTACT_MESSAGE: Final[str] = "Contact {contact_id!s} appears more than once."
+DUPLICATE_PARENT_GUARDIAN_LINK_MESSAGE: Final[str] = (
+    "Parent guardian {parent_guardian_id!s} is linked more than once."
+)
+INVALID_STUDENT_CODE_MESSAGE: Final[str] = (
+    "Student code {code!r} is invalid for study year {study_year_code!r} "
+    "and sequence {sequence!r}."
+)
+INVALID_CATECHIST_CODE_MESSAGE: Final[str] = (
+    "Catechist code {code!r} must start with 'GLV-' followed by uppercase "
+    "letters or digits."
+)
+CATECHIST_CODE_ALREADY_EXISTS_MESSAGE: Final[str] = (
+    "Catechist code {code!r} already exists."
+)
 
 
 class CatechistNotFoundError(Exception):
@@ -116,3 +147,118 @@ class AvatarTooLargeError(Exception):
     def __init__(self, max_bytes: int) -> None:
         super().__init__(AVATAR_TOO_LARGE_MESSAGE.format(max_bytes=max_bytes))
         self.max_bytes = max_bytes
+
+
+class InvalidContactOwnerError(Exception):
+    """Raised when a contact does not have exactly one owner."""
+
+    def __init__(self) -> None:
+        super().__init__(INVALID_CONTACT_OWNER_MESSAGE)
+
+
+class StudentNotFoundError(Exception):
+    """Raised when the requested student does not exist."""
+
+    def __init__(self, student_id: uuid.UUID | str) -> None:
+        super().__init__(STUDENT_NOT_FOUND_MESSAGE.format(student_id=student_id))
+        self.student_id = student_id
+
+
+class StudentContactNotFoundError(Exception):
+    """Raised when an updated contact does not belong to the student."""
+
+    def __init__(self, contact_id: uuid.UUID) -> None:
+        super().__init__(
+            STUDENT_CONTACT_NOT_FOUND_MESSAGE.format(contact_id=contact_id)
+        )
+        self.contact_id = contact_id
+
+
+class ParentGuardianNotFoundError(Exception):
+    """Raised when the requested parent guardian does not exist."""
+
+    def __init__(self, parent_guardian_id: uuid.UUID | str) -> None:
+        super().__init__(
+            PARENT_GUARDIAN_NOT_FOUND_MESSAGE.format(
+                parent_guardian_id=parent_guardian_id
+            )
+        )
+        self.parent_guardian_id = parent_guardian_id
+
+
+class ParentGuardianContactNotFoundError(Exception):
+    """Raised when an updated contact does not belong to the parent guardian."""
+
+    def __init__(self, contact_id: uuid.UUID) -> None:
+        super().__init__(
+            PARENT_GUARDIAN_CONTACT_NOT_FOUND_MESSAGE.format(contact_id=contact_id)
+        )
+        self.contact_id = contact_id
+
+
+class StudentParentGuardianLinkNotFoundError(Exception):
+    """Raised when a link does not belong to the student."""
+
+    def __init__(self, link_id: uuid.UUID) -> None:
+        super().__init__(
+            STUDENT_PARENT_GUARDIAN_LINK_NOT_FOUND_MESSAGE.format(link_id=link_id)
+        )
+        self.link_id = link_id
+
+
+class DuplicateContactError(Exception):
+    """Raised when the same contact id appears twice in a contact tuple."""
+
+    def __init__(self, contact_id: uuid.UUID) -> None:
+        super().__init__(DUPLICATE_CONTACT_MESSAGE.format(contact_id=contact_id))
+        self.contact_id = contact_id
+
+
+class DuplicateParentGuardianLinkError(Exception):
+    """Raised when the same parent guardian is linked twice to a student."""
+
+    def __init__(self, parent_guardian_id: uuid.UUID) -> None:
+        super().__init__(
+            DUPLICATE_PARENT_GUARDIAN_LINK_MESSAGE.format(
+                parent_guardian_id=parent_guardian_id
+            )
+        )
+        self.parent_guardian_id = parent_guardian_id
+
+
+class InvalidCatechistCodeError(Exception):
+    """Raised when a catechist code does not match the required format."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(INVALID_CATECHIST_CODE_MESSAGE.format(code=code))
+        self.code = code
+
+
+class CatechistCodeAlreadyExistsError(Exception):
+    """Raised when a catechist code is already used."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(CATECHIST_CODE_ALREADY_EXISTS_MESSAGE.format(code=code))
+        self.code = code
+
+
+class InvalidStudentCodeError(Exception):
+    """Raised when a student code cannot be generated from its inputs."""
+
+    def __init__(
+        self,
+        *,
+        code: str,
+        study_year_code: str,
+        sequence: int,
+    ) -> None:
+        super().__init__(
+            INVALID_STUDENT_CODE_MESSAGE.format(
+                code=code,
+                study_year_code=study_year_code,
+                sequence=sequence,
+            )
+        )
+        self.code = code
+        self.study_year_code = study_year_code
+        self.sequence = sequence

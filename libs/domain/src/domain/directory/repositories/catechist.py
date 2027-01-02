@@ -20,6 +20,13 @@ class CatechistRepository(Protocol):
         """Return the non-deleted catechist with the given code and its contacts."""
         ...
 
+    async def get_by_code_including_deleted(
+        self,
+        code: str,
+    ) -> Catechist | None:
+        """Return the catechist with the given code, including deleted rows."""
+        ...
+
     async def get_many_by_ids(
         self,
         catechist_ids: Collection[uuid.UUID],
@@ -58,6 +65,10 @@ class CatechistRepository(Protocol):
         exclude_ids: Collection[uuid.UUID] | None = None,
     ) -> int:
         """Return the number of catechists matching the filters."""
+        ...
+
+    async def add(self, entity: Catechist) -> None:
+        """Add a newly created catechist to the collection."""
         ...
 
     async def update(self, entity: Catechist) -> None:

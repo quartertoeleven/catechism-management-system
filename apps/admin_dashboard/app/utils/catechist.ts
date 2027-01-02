@@ -4,6 +4,14 @@ import {
 } from '@internationalized/date'
 import type { CatechistPersonalInfo } from '~/types/catechist-profile'
 
+/**
+ * Keep these rules in sync with
+ * `libs/domain/src/domain/directory/constants.py`.
+ */
+export const CATECHIST_CODE_PREFIX = 'GLV-'
+export const CATECHIST_CODE_MAX_LENGTH = 20
+export const CATECHIST_CODE_SUFFIX_PATTERN = /^[A-Z0-9]+$/
+
 export interface CatechistDisplayFields {
   title_name?: string | null
   saint_name?: string | null
@@ -24,6 +32,14 @@ const dateFormatter = new Intl.DateTimeFormat(DATE_LOCALE, {
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 const MONTH_DAY_KEY_PATTERN = /^(\d{2})-(\d{2})$/
 const DAY_MONTH_INPUT_PATTERN = /^(\d{1,2})\/(\d{1,2})$/
+
+export function catechistCodeSuffixMaxLength(): number {
+  return Math.max(0, CATECHIST_CODE_MAX_LENGTH - CATECHIST_CODE_PREFIX.length)
+}
+
+export function composeCatechistCode(suffix: string): string {
+  return `${CATECHIST_CODE_PREFIX}${suffix}`
+}
 
 export function catechistLabel(catechist: CatechistDisplayFields): string {
   const fullName = catechist.full_name ?? ''

@@ -4,10 +4,16 @@ from collections.abc import AsyncIterator
 
 from application.common.unit_of_work import UnitOfWork
 from dishka import Provider, Scope, provide
-from domain.directory.repositories import CatechistRepository
+from domain.directory.repositories import (
+    CatechistRepository,
+    ParentGuardianRepository,
+    StudentCodeCounterRepository,
+    StudentRepository,
+)
 from domain.master_data.repositories import (
     CatechistTitleRepository,
     ContactTypeRepository,
+    ParentGuardianRelationRepository,
     ScheduleActivityTypeRepository,
     StudyYearRepository,
 )
@@ -23,8 +29,17 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
 )
 
+from infrastructure.persistence.directory.parent_guardian_repository import (
+    SqlAlchemyParentGuardianRepository,
+)
 from infrastructure.persistence.directory.repository import (
     SqlAlchemyCatechistRepository,
+)
+from infrastructure.persistence.directory.student_code_counter_repository import (
+    SqlAlchemyStudentCodeCounterRepository,
+)
+from infrastructure.persistence.directory.student_repository import (
+    SqlAlchemyStudentRepository,
 )
 from infrastructure.persistence.engine import build_engine, build_session_factory
 from infrastructure.persistence.master_data.catechist_title_repository import (
@@ -32,6 +47,9 @@ from infrastructure.persistence.master_data.catechist_title_repository import (
 )
 from infrastructure.persistence.master_data.contact_type_repository import (
     SqlAlchemyContactTypeRepository,
+)
+from infrastructure.persistence.master_data.parent_guardian_relation_repository import (
+    SqlAlchemyParentGuardianRelationRepository,
 )
 from infrastructure.persistence.master_data.repository import (
     SqlAlchemyScheduleActivityTypeRepository,
@@ -111,6 +129,38 @@ class PersistenceProvider(Provider):
     ) -> CatechistTitleRepository:
         """Provide the catechist title repository for the session."""
         return SqlAlchemyCatechistTitleRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def parent_guardian_repository(
+        self,
+        session: AsyncSession,
+    ) -> ParentGuardianRepository:
+        """Provide the parent guardian repository for the session."""
+        return SqlAlchemyParentGuardianRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def parent_guardian_relation_repository(
+        self,
+        session: AsyncSession,
+    ) -> ParentGuardianRelationRepository:
+        """Provide the parent guardian relation repository for the session."""
+        return SqlAlchemyParentGuardianRelationRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def student_repository(
+        self,
+        session: AsyncSession,
+    ) -> StudentRepository:
+        """Provide the student repository for the session."""
+        return SqlAlchemyStudentRepository(session)
+
+    @provide(scope=Scope.REQUEST)
+    def student_code_counter_repository(
+        self,
+        session: AsyncSession,
+    ) -> StudentCodeCounterRepository:
+        """Provide the student code counter repository for the session."""
+        return SqlAlchemyStudentCodeCounterRepository(session)
 
     @provide(scope=Scope.REQUEST)
     def contact_type_repository(

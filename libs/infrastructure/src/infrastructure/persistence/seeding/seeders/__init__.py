@@ -7,6 +7,9 @@ from infrastructure.persistence.seeding.seeders.catechist_title import (
 from infrastructure.persistence.seeding.seeders.contact_type import (
     ContactTypeSeeder,
 )
+from infrastructure.persistence.seeding.seeders.parent_guardian_relation import (
+    ParentGuardianRelationSeeder,
+)
 from infrastructure.persistence.seeding.seeders.schedule_activity_type import (
     ScheduleActivityTypeSeeder,
 )
@@ -15,5 +18,6 @@ __all__ = [
     "CatechistSeeder",
     "CatechistTitleSeeder",
     "ContactTypeSeeder",
+    "ParentGuardianRelationSeeder",
     "ScheduleActivityTypeSeeder",
 ]

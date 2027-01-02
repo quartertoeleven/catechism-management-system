@@ -13,6 +13,12 @@ from application.directory.catechist_responses import (
 from application.directory.commands.clear_catechist_avatar.clear_catechist_avatar_command import (
     ClearCatechistAvatarCommand,
 )
+from application.directory.commands.create_catechist.create_catechist_command import (
+    CreateCatechistCommand,
+)
+from application.directory.commands.create_catechist.create_catechist_request import (
+    CreateCatechistRequest,
+)
 from application.directory.commands.set_catechist_active.set_catechist_active_command import (
     SetCatechistActiveCommand,
 )
@@ -51,11 +57,13 @@ from domain.directory.constants import AVATAR_MAX_BYTES
 from domain.directory.errors import (
     AvatarTooLargeError,
     CatechistAvatarNotFoundError,
+    CatechistCodeAlreadyExistsError,
     CatechistContactNotFoundError,
     CatechistNotFoundError,
     ContactTypeUnavailableError,
     DuplicateCatechistContactError,
     InvalidAvatarImageError,
+    InvalidCatechistCodeError,
     InvalidContactPrimaryError,
     InvalidPatronSaintDayError,
 )
@@ -75,6 +83,8 @@ from pydantic import BaseModel
 from admin_dashboard_api.dependencies import require_session
 
 CATECHIST_NOT_FOUND_DETAIL: Final[str] = "catechist_not_found"
+CATECHIST_CODE_ALREADY_EXISTS_DETAIL: Final[str] = "catechist_code_already_exists"
+INVALID_CATECHIST_CODE_DETAIL: Final[str] = "invalid_catechist_code"
 INVALID_PATRON_SAINT_DAY_DETAIL: Final[str] = "invalid_patron_saint_day"
 INVALID_CONTACT_PRIMARY_DETAIL: Final[str] = "invalid_contact_primary"
 DUPLICATE_CATECHIST_CONTACT_DETAIL: Final[str] = "duplicate_catechist_contact"
@@ -136,6 +146,67 @@ async def list_catechists(
         page=result.page,
         page_size=result.page_size,
     )
+
+
+@router.post(
+    "/catechists",
+    response_model=CatechistProfileResponse,
+    status_code=status.HTTP_201_CREATED,
+    operation_id="create_catechist",
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "model": ApiErrorResponse,
+            "description": "The catechist code is already in use.",
+        },
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+            "model": ApiErrorResponse,
+            "description": "The code, title or profile values are invalid.",
+        },
+    },
+)
+@inject
+async def create_catechist(
+    payload: CreateCatechistRequest,
+    _session: Annotated[Session, Depends(require_session)],
+    mediator: FromDishka[RequestMediator],
+) -> CatechistProfileResponse:
+    """Create a new active catechist from personal information."""
+    command = CreateCatechistCommand(
+        code=payload.code,
+        title_code=payload.title_code,
+        saint_name=payload.saint_name,
+        last_name=payload.last_name,
+        middle_name=payload.middle_name,
+        first_name=payload.first_name,
+        gender=payload.gender,
+        date_of_birth=payload.date_of_birth,
+        patron_saint_day=payload.patron_saint_day,
+        patron_saint_month=payload.patron_saint_month,
+    )
+    try:
+        result = await mediator.send(command)
+    except CatechistCodeAlreadyExistsError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=CATECHIST_CODE_ALREADY_EXISTS_DETAIL,
+        ) from error
+    except InvalidCatechistCodeError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=INVALID_CATECHIST_CODE_DETAIL,
+        ) from error
+    except InvalidPatronSaintDayError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=INVALID_PATRON_SAINT_DAY_DETAIL,
+        ) from error
+    except CatechistTitleNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=CATECHIST_TITLE_NOT_FOUND_DETAIL,
+        ) from error
+
+    return CatechistProfileResponse.from_view(result.item)
 
 
 @router.get(

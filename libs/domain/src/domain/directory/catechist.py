@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass, replace
 from datetime import date, datetime
@@ -11,6 +12,8 @@ from domain.base_entity import BaseEntity, resolve_actor_code, resolve_timestamp
 from domain.directory.constants import (
     AVATAR_JPEG_SIGNATURE,
     AVATAR_MAX_BYTES,
+    CATECHIST_CODE_MAX_LENGTH,
+    CATECHIST_CODE_PATTERN,
     PATRON_SAINT_DAY_MAX,
     PATRON_SAINT_DAY_MIN,
     PATRON_SAINT_MONTH_MAX,
@@ -22,11 +25,21 @@ from domain.directory.errors import (
     AvatarTooLargeError,
     DuplicateCatechistContactError,
     InvalidAvatarImageError,
+    InvalidCatechistCodeError,
     InvalidContactPrimaryError,
     InvalidPatronSaintDayError,
 )
 
 DAYS_IN_MONTH: tuple[int, ...] = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+
+def validate_catechist_code(code: str) -> None:
+    """Ensure a catechist code uses the required prefix and format."""
+    if len(code) > CATECHIST_CODE_MAX_LENGTH or not re.fullmatch(
+        CATECHIST_CODE_PATTERN,
+        code,
+    ):
+        raise InvalidCatechistCodeError(code)
 
 
 def is_valid_patron_saint_day(day: int, month: int) -> bool:
@@ -96,7 +109,7 @@ class Catechist(BaseEntity):
         at: datetime | None = None,
     ) -> Self:
         """Return this entity with updated profile sections and audit metadata."""
-        _validate_patron_saint_day(patron_saint_day, patron_saint_month)
+        validate_patron_saint_day(patron_saint_day, patron_saint_month)
         _validate_contacts(contacts)
         return replace(
             self,
@@ -162,7 +175,7 @@ def _validate_avatar(avatar_data: bytes) -> None:
         raise InvalidAvatarImageError()
 
 
-def _validate_patron_saint_day(day: int | None, month: int | None) -> None:
+def validate_patron_saint_day(day: int | None, month: int | None) -> None:
     if day is None and month is None:
         return
     if day is None or month is None:

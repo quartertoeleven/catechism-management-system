@@ -7,12 +7,14 @@ from infrastructure.persistence.seeding.seeders import (
     CatechistSeeder,
     CatechistTitleSeeder,
     ContactTypeSeeder,
+    ParentGuardianRelationSeeder,
     ScheduleActivityTypeSeeder,
 )
 
 SEEDERS: Final[tuple[Seeder, ...]] = (
     CatechistTitleSeeder(),
     ContactTypeSeeder(),
+    ParentGuardianRelationSeeder(),
     ScheduleActivityTypeSeeder(),
     CatechistSeeder(),
 )

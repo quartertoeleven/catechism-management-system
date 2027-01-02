@@ -54,6 +54,9 @@ STUDY_YEAR_CURRENT_MESSAGE: Final[str] = (
 STUDY_YEAR_CURRENT_LOCK_MESSAGE: Final[str] = (
     "Study year {study_year_id!s} is the current study year and cannot be locked."
 )
+PARENT_GUARDIAN_RELATION_NOT_FOUND_MESSAGE: Final[str] = (
+    "Parent guardian relation {relation_id!s} does not exist."
+)
 
 
 class ScheduleActivityTypeCodeAlreadyExistsError(Exception):
@@ -204,3 +207,13 @@ class StudyYearCurrentLockError(Exception):
             STUDY_YEAR_CURRENT_LOCK_MESSAGE.format(study_year_id=study_year_id)
         )
         self.study_year_id = study_year_id
+
+
+class ParentGuardianRelationNotFoundError(Exception):
+    """Raised when the requested parent guardian relation does not exist."""
+
+    def __init__(self, relation_id: uuid.UUID | str) -> None:
+        super().__init__(
+            PARENT_GUARDIAN_RELATION_NOT_FOUND_MESSAGE.format(relation_id=relation_id)
+        )
+        self.relation_id = relation_id

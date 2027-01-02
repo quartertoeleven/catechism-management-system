@@ -1,3 +1,5 @@
+import type { DateValue } from '@internationalized/date'
+
 export const CATECHIST_TITLE_CODES = ['CHA', 'SO', 'ANH', 'CHI'] as const
 export type CatechistTitleCode = typeof CATECHIST_TITLE_CODES[number]
 
@@ -28,6 +30,17 @@ export interface CatechistPersonalInfo {
   firstName: string
   gender: CatechistGender
   dateOfBirth: string
+  patronSaintDay: string
+}
+
+export interface CatechistPersonalFormState {
+  titleCode: CatechistTitleCode | undefined
+  saintName: string
+  lastName: string
+  middleName: string
+  firstName: string
+  gender: CatechistGender | undefined
+  dateOfBirth: DateValue | undefined
   patronSaintDay: string
 }
 

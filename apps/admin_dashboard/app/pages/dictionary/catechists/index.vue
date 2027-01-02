@@ -5,6 +5,8 @@ import {
   type CatechistListResponse
 } from '~/generated-client'
 import CatechistActiveDialog from '~/components/catechists/CatechistActiveDialog.vue'
+import CatechistCreateDialog from '~/components/catechists/CatechistCreateDialog.vue'
+import CatechistCreatedDialog from '~/components/catechists/CatechistCreatedDialog.vue'
 import CatechistUnitsDialog from '~/components/catechists/CatechistUnitsDialog.vue'
 
 type CatechistResponse = CatechistListResponse['items'][number]
@@ -99,6 +101,9 @@ const total = ref(0)
 const status = ref<'pending' | 'success' | 'error'>('pending')
 const error = ref<Error | null>(null)
 
+const createDialogOpen = ref(false)
+const createdDialogOpen = ref(false)
+const createdCode = ref<string | null>(null)
 const activeDialogOpen = ref(false)
 const activeDialogTarget = ref<CatechistResponse | null>(null)
 const unitsDialogOpen = ref(false)
@@ -371,6 +376,16 @@ function onCatechistsChanged(): void {
   void load()
 }
 
+function onCatechistCreated(code: string): void {
+  createdCode.value = code
+  createdDialogOpen.value = true
+  void load()
+}
+
+function onViewCreatedCatechist(code: string): void {
+  void router.push(`/dictionary/catechists/${encodeURIComponent(code)}`)
+}
+
 function rowActions(catechist: CatechistResponse): DropdownMenuItem[] {
   return [
     {
@@ -487,6 +502,20 @@ const columns = computed<TableColumn<CatechistResponse>[]>(() => [
         </template>
 
         <template #right>
+          <UButton
+            :label="t('dictionary.catechists.add')"
+            icon="i-lucide-plus"
+            @click="createDialogOpen = true"
+          />
+          <CatechistCreateDialog
+            v-model:open="createDialogOpen"
+            @created="onCatechistCreated"
+          />
+          <CatechistCreatedDialog
+            v-model:open="createdDialogOpen"
+            :code="createdCode"
+            @view="onViewCreatedCatechist"
+          />
           <CatechistActiveDialog
             v-model:open="activeDialogOpen"
             :catechist="activeDialogTarget"

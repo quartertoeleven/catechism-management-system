@@ -8,6 +8,7 @@ from domain.master_data.errors import (
     ContactTypeCodeExistsAsSoftDeletedError,
     ContactTypeNotFoundError,
     ContactTypeSystemError,
+    ParentGuardianRelationNotFoundError,
     ScheduleActivityTypeCodeAlreadyExistsError,
     ScheduleActivityTypeCodeExistsAsSoftDeletedError,
     ScheduleActivityTypeNotFoundError,
@@ -19,9 +20,11 @@ from domain.master_data.errors import (
     StudyYearNotFoundError,
     StudyYearReadonlyError,
 )
+from domain.master_data.parent_guardian_relation import ParentGuardianRelation
 from domain.master_data.repositories import (
     CatechistTitleRepository,
     ContactTypeRepository,
+    ParentGuardianRelationRepository,
     ScheduleActivityTypeRepository,
     StudyYearRepository,
 )
@@ -38,6 +41,9 @@ __all__ = [
     "ContactTypeNotFoundError",
     "ContactTypeRepository",
     "ContactTypeSystemError",
+    "ParentGuardianRelation",
+    "ParentGuardianRelationNotFoundError",
+    "ParentGuardianRelationRepository",
     "ScheduleActivityType",
     "ScheduleActivityTypeCodeAlreadyExistsError",
     "ScheduleActivityTypeCodeExistsAsSoftDeletedError",
